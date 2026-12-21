@@ -16,7 +16,7 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 - Feature **`dynamicFps`** — abaisse la limite de FPS quand la fenêtre du jeu n'a plus le focus (30 FPS par défaut) puis après le délai d'inactivité (15 FPS par défaut, 300 s). Restaure la limite d'origine à la fermeture / désactivation.
 - Feature **`f3Cache`** (Minecraft 1.21.11 à 26.4) — met en cache les lignes de l'écran F3 entre deux rafraîchissements (`f3CacheMs`, 250 ms par défaut) et saute le calcul des entrées debug pendant l'intervalle. Sur 1.21.11–26.3 les listes de lignes sont mises en cache ; sur 26.4 les sorties de chaque entrée (lignes, groupes, faits, renderers) sont enregistrées puis rejouées.
 - Feature **`textWidthCache`** — cache LRU (`textWidthCacheSize`, 4096 entrées par défaut) des mesures `Font.width(String)`, invalidé à chaque rechargement de ressources ou changement d'options de police (`reloadResourcePacks` / `updateFontOptions`).
-- Feature **`antilag2`** (Minecraft 26.4, Vulkan) — active l'extension `VK_AMD_anti_lag` à la création du device Vulkan (vérification préalable de `VkPhysicalDeviceAntiLagFeaturesAMD`, repli sans extension si échec) et envoie les marqueurs de présentation (`vkAntiLagUpdateAMD`, `VK_ANTI_LAG_STAGE_PRESENT_AMD`) avant chaque `present`. GPU AMD requis pour l'effet ; NVIDIA Reflex (`VK_NV_low_latency2`) reste à venir.
+- Feature **`antilag2`** (Minecraft 26.2+, Vulkan) — active l'extension `VK_AMD_anti_lag` à la création du device Vulkan (vérification préalable de `VkPhysicalDeviceAntiLagFeaturesAMD`, repli sans extension si échec) et envoie les marqueurs de présentation (`vkAntiLagUpdateAMD`, `VK_ANTI_LAG_STAGE_PRESENT_AMD`) avant chaque `present`. GPU AMD requis pour l'effet ; NVIDIA Reflex (`VK_NV_low_latency2`) reste à venir.
 
 ## Feuille de route
 
@@ -25,7 +25,7 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 | 0 | Socle, config, safety, metrics, `dynamicFps`, résolveur de compatibilité (`CompatResolver` + règles) — fait |
 | 1 | `f3Cache` (1.21.11–26.4, fait), `textWidthCache` (fait), puis `guiItemCache`, `entityShadowCache`, `quickPackLoad`, écran de config + keybind + commande |
 | 1.5 | NeoForge, particules, cache HUD |
-| 2 | Latence Vulkan : Anti-Lag 2 (26.4, fait) ; Reflex (`VK_NV_low_latency2`), extensions 26.2/26.3 et XalVulkan à faire |
+| 2 | Latence Vulkan : Anti-Lag 2 (26.2–26.4, fait) ; Reflex (`VK_NV_low_latency2`) et XalVulkan à faire |
 | 3 | Upscaling (FSR 3.1 → FSR 4.1.2 Redstone → DLSS 4.5) |
 
 ## Validation en jeu
@@ -36,6 +36,7 @@ Vérifié via `./gradlew :26.4-fabric:runClient` et `./gradlew :1.21.11-fabric:r
 - 1.21.11 (OpenGL) : `XalOptimizer 0.1.0+1.21.11 ready, enabled features: [f3Cache, textWidthCache, dynamicFps]` — compat : « OpenGL selected: Vulkan requires Minecraft 26.2 or XalVulkan ».
 - Récupération après crash : après un arrêt forcé du client 26.4, le lancement suivant journalise `Previous session ended unexpectedly; auto-disabled feature 'textWidthCache'`, repasse `textWidthCache` à `false` dans la config et n'active que `[dynamicFps, f3Cache]`.
 - Anti-Lag 2 (26.4, RX 9070 XT) : `AMD Anti-Lag 2: enabling VK_AMD_anti_lag at device creation` puis `AMD Anti-Lag 2: active (presentation markers enabled)` — features `[textWidthCache, dynamicFps, antilag2, f3Cache]`, aucun crash ni erreur de mixin.
+- Anti-Lag 2 (26.2 et 26.3, RX 9070 XT) : validé également (Vulkan natif activé via `preferredGraphicsBackend:"vulkan"` dans `options.txt`, ces versions démarrant en OpenGL par défaut) — mêmes logs `enabling VK_AMD_anti_lag` / `active`, 4 features actives, aucune erreur de mixin. En 26.3, `DebugScreenOverlay.extractLines` prend un 4ᵉ paramètre `int` : variante dédiée dans le mixin F3.
 
 ## Construire
 

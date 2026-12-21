@@ -1,6 +1,6 @@
 package org.xaltar.xaloptimizer.latency;
 
-//? if >=26.4 {
+//? if >=26.2 {
 import java.nio.ByteBuffer;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
@@ -19,8 +19,8 @@ import org.slf4j.LoggerFactory;
 import org.xaltar.xaloptimizer.XalOptimizer;
 import org.xaltar.xaloptimizer.feature.AntiLagFeature;
 
-/** AMD Anti-Lag 2 support for the Minecraft 26.4 Vulkan renderer. */
-public final class VulkanAntiLag264 {
+/** AMD Anti-Lag 2 support for the Minecraft 26.2+ Vulkan renderer. */
+public final class VulkanAntiLag {
     private static final Logger LOGGER = LoggerFactory.getLogger("XalOptimizer");
     private static volatile VkDevice device;
     private static volatile boolean firstPresentLogged;
@@ -29,7 +29,7 @@ public final class VulkanAntiLag264 {
     private static ByteBuffer extensionName;
     private static VkPhysicalDeviceAntiLagFeaturesAMD antiLagFeature;
 
-    private VulkanAntiLag264() {
+    private VulkanAntiLag() {
     }
 
     /**
@@ -138,8 +138,8 @@ public final class VulkanAntiLag264 {
     }
 }
 //?} else {
-/*public final class VulkanAntiLag264 {
-    private VulkanAntiLag264() {
+/*public final class VulkanAntiLag {
+    private VulkanAntiLag() {
     }
 
     public static void disable() {

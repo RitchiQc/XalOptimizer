@@ -74,8 +74,8 @@ tasks.processResources {
     } else {
         "[\"F3CacheMixin264\"]"
     }
-    val latencyClientList = if (stonecutter.current.parsed >= "26.4") {
-        "[\"VulkanBackend264Mixin\", \"VulkanGpuSurface264Mixin\", \"VulkanDevice264Mixin\"]"
+    val latencyClientList = if (stonecutter.current.parsed >= "26.2") {
+        "[\"VulkanBackendAntiLagMixin\", \"VulkanGpuSurfaceAntiLagMixin\", \"VulkanDeviceAntiLagMixin\"]"
     } else {
         "[]"
     }

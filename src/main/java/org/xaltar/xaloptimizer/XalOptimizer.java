@@ -123,7 +123,7 @@ public final class XalOptimizer implements ClientModInitializer {
         features.register(f3Cache);
         textWidth = new TextWidthFeature(config, metrics);
         features.register(textWidth);
-        //? if >=26.4 {
+        //? if >=26.2 {
         antiLag = new AntiLagFeature(config, metrics);
         features.register(antiLag);
         //?}
@@ -153,7 +153,7 @@ public final class XalOptimizer implements ClientModInitializer {
         if (config.getBoolean("enabled") && config.getBoolean("textWidthCache")) {
             requested.add(TextWidthFeature.KEY);
         }
-        //? if >=26.4 {
+        //? if >=26.2 {
         if (config.getBoolean("enabled") && config.getBoolean("antilag2")) {
             requested.add(AntiLagFeature.KEY);
         }
@@ -195,7 +195,7 @@ public final class XalOptimizer implements ClientModInitializer {
                 .defineInt("f3CacheMs", 250, 50, 2000, "F3 cache refresh interval in milliseconds")
                 .defineBoolean("textWidthCache", true, "Cache text width measurements")
                 .defineInt("textWidthCacheSize", 4096, 256, 65536, "Maximum cached text width entries")
-                .defineBoolean("antilag2", true, "AMD Anti-Lag 2 on Vulkan (Minecraft 26.4+)")
+                .defineBoolean("antilag2", true, "AMD Anti-Lag 2 on Vulkan (Minecraft 26.2+)")
                 .defineInt("unfocusedFps", 30, 1, 260, "Framerate limit while the window is unfocused")
                 .defineInt("idleFps", 15, 1, 260, "Framerate limit after the idle timeout while unfocused")
                 .defineInt("idleSeconds", 300, 0, 7200, "Seconds before idle throttling (0 disables it)")

@@ -71,8 +71,8 @@ abstract class F3CacheMixin {
         ((DebugScreenOverlayInvoker) (Object) overlay).xaloptimizer$renderLines(graphics, toRender, rightSide);
     }
     *///?}
-    //? if >=26.1 {
-    @Redirect(
+    //? if >=26.1 && <26.3 {
+    /*@Redirect(
             method = "extractRenderState",
             at = @At(
                     value = "INVOKE",
@@ -84,6 +84,22 @@ abstract class F3CacheMixin {
             boolean rightSide) {
         List<String> toRender = xaloptimizer$selectLines(lines, rightSide);
         ((DebugScreenOverlayInvoker) (Object) overlay).xaloptimizer$renderLines(graphics, toRender, rightSide);
+    }
+    *///?}
+    //? if >=26.3 {
+    @Redirect(
+            method = "extractRenderState",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;extractLines(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ljava/util/List;ZI)V"))
+    private void xaloptimizer$extractLines(
+            DebugScreenOverlay overlay,
+            GuiGraphicsExtractor graphics,
+            List<String> lines,
+            boolean rightSide,
+            int extra) {
+        List<String> toRender = xaloptimizer$selectLines(lines, rightSide);
+        ((DebugScreenOverlayInvoker) (Object) overlay).xaloptimizer$renderLines(graphics, toRender, rightSide, extra);
     }
     //?}
 

@@ -1,23 +1,30 @@
 package org.xaltar.xaloptimizer.mixin;
 
-//? if >=26.4 {
+//? if >=26.2 {
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.xaltar.xaloptimizer.latency.VulkanAntiLag264;
+import org.xaltar.xaloptimizer.latency.VulkanAntiLag;
+//?}
 
-/** Submits AMD Anti-Lag 2 presentation markers before each Vulkan present. */
+//? if >=26.3 {
 @Mixin(targets = "com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface")
-abstract class VulkanGpuSurface264Mixin {
+//?}
+//? if >=26.2 && <26.3 {
+/*@Mixin(targets = "com.mojang.blaze3d.vulkan.VulkanGpuSurface")
+*///?}
+//? if >=26.2 {
+abstract class VulkanGpuSurfaceAntiLagMixin {
     @Inject(method = "present", at = @At("HEAD"))
     private void xaloptimizer$antiLag(CallbackInfo info) {
-        VulkanAntiLag264.onPresent();
+        VulkanAntiLag.onPresent();
     }
 }
-//?} else {
-/*class VulkanGpuSurface264Mixin {
-    private VulkanGpuSurface264Mixin() {
+//?}
+//? if <26.2 {
+/*class VulkanGpuSurfaceAntiLagMixin {
+    private VulkanGpuSurfaceAntiLagMixin() {
     }
 }
 *///?}

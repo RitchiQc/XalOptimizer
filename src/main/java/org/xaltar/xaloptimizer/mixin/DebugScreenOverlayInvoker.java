@@ -18,8 +18,12 @@ interface DebugScreenOverlayInvoker {
     /*@Invoker("renderLines")
     void xaloptimizer$renderLines(GuiGraphics graphics, List<String> lines, boolean rightSide);
     *///?}
-    //? if >=26.1 {
-    @Invoker("extractLines")
+    //? if >=26.1 && <26.3 {
+    /*@Invoker("extractLines")
     void xaloptimizer$renderLines(GuiGraphicsExtractor graphics, List<String> lines, boolean rightSide);
+    *///?}
+    //? if >=26.3 {
+    @Invoker("extractLines")
+    void xaloptimizer$renderLines(GuiGraphicsExtractor graphics, List<String> lines, boolean rightSide, int extra);
     //?}
 }
