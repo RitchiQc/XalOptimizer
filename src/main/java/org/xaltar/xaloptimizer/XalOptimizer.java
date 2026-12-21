@@ -26,6 +26,7 @@ import org.xaltar.xallib.safety.SafetyResult;
 import org.xaltar.xaloptimizer.compat.CompatRules;
 import org.xaltar.xaloptimizer.feature.DynamicFpsFeature;
 import org.xaltar.xaloptimizer.feature.F3CacheFeature;
+import org.xaltar.xaloptimizer.feature.TextWidthFeature;
 
 /** Client entrypoint: configuration, safety guard, metrics and features. */
 public final class XalOptimizer implements ClientModInitializer {
@@ -41,6 +42,7 @@ public final class XalOptimizer implements ClientModInitializer {
     private SafetyGuard safety;
     private DynamicFpsFeature dynamicFps;
     private F3CacheFeature f3Cache;
+    private TextWidthFeature textWidth;
 
     public static XalOptimizer get() {
         return instance;
@@ -65,6 +67,20 @@ public final class XalOptimizer implements ClientModInitializer {
     public static F3CacheFeature f3Cache() {
         XalOptimizer current = instance;
         return current == null ? null : current.f3Cache;
+    }
+
+    /** Text width cache feature, or {@code null} when unavailable. */
+    public static TextWidthFeature textWidth() {
+        XalOptimizer current = instance;
+        return current == null ? null : current.textWidth;
+    }
+
+    /** Clears cached text widths after a resource reload or font option change. */
+    public static void invalidateTextWidthCache() {
+        XalOptimizer current = instance;
+        if (current != null && current.textWidth != null) {
+            current.textWidth.invalidate();
+        }
     }
 
     /** Called at the end of every client tick by the mixin. */
@@ -99,6 +115,8 @@ public final class XalOptimizer implements ClientModInitializer {
         /*f3Cache = new F3CacheFeature(config, metrics);
         features.register(f3Cache);
         *///?}
+        textWidth = new TextWidthFeature(config, metrics);
+        features.register(textWidth);
 
         CompatResolver resolver = new CompatResolver(CompatRules.modRules(), CompatRules.conflictRules());
         List<InstalledMod> installedMods = new ArrayList<>();
@@ -124,6 +142,9 @@ public final class XalOptimizer implements ClientModInitializer {
             requested.add(F3CacheFeature.KEY);
         }
         *///?}
+        if (config.getBoolean("enabled") && config.getBoolean("textWidthCache")) {
+            requested.add(TextWidthFeature.KEY);
+        }
         if (requested.removeAll(decision.disabledFeatures())) {
             LOG.info("Compat disabled features: " + decision.disabledFeatures());
         }
@@ -159,6 +180,8 @@ public final class XalOptimizer implements ClientModInitializer {
                 .defineBoolean("dynamicFps", true, "Lower the framerate limit while the window is unfocused")
                 .defineBoolean("f3Cache", true, "Cache the F3 debug screen lines between refreshes")
                 .defineInt("f3CacheMs", 250, 50, 2000, "F3 cache refresh interval in milliseconds")
+                .defineBoolean("textWidthCache", true, "Cache text width measurements")
+                .defineInt("textWidthCacheSize", 4096, 256, 65536, "Maximum cached text width entries")
                 .defineInt("unfocusedFps", 30, 1, 260, "Framerate limit while the window is unfocused")
                 .defineInt("idleFps", 15, 1, 260, "Framerate limit after the idle timeout while unfocused")
                 .defineInt("idleSeconds", 300, 0, 7200, "Seconds before idle throttling (0 disables it)")

@@ -3,7 +3,8 @@
   "package": "org.xaltar.xaloptimizer.mixin",
   "compatibilityLevel": "${mixin_compat}",
   "client": [
-    "MinecraftMixin"
+    "MinecraftMixin",
+    "FontMixin"
   ],
   "injectors": {
     "defaultRequire": 1
