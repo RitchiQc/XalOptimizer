@@ -1,9 +1,12 @@
 import dev.kikugie.loomx.LoomCompatProjectExtension
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
+import me.modmuss50.mpp.ReleaseType
+import me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment
 
 plugins {
     java
     id("dev.kikugie.loom-back-compat")
+    id("me.modmuss50.mod-publish-plugin") version "2.2.0"
 }
 
 val stonecutter = extensions.getByName("stonecutter") as StonecutterBuildExtension
@@ -114,4 +117,32 @@ tasks.test {
 tasks.jar {
     from(rootProject.file("LICENSE.md"))
     from(rootProject.file("NOTICE"))
+}
+
+val modrinthId = (findProperty("publish.modrinth") as String?)?.takeIf { it.isNotBlank() }
+val modrinthToken = ((findProperty("publish.modrinth.token") as String?)
+    ?: System.getenv("XAL_MODRINTH_TOKEN"))?.takeIf { it.isNotBlank() }
+val mcReleases: List<String> = stonecutter.properties
+    .rawOrNull("mod", "mc_releases")
+    ?.asList()
+    ?.map { it.toString() }
+    .orEmpty()
+    .ifEmpty { listOf(mcVersion) }
+
+publishMods {
+    file = loomx.modJar.flatMap { it.archiveFile }
+    displayName = "$modId $modVersion+$mcVersion"
+    version = "$modVersion+$mcVersion"
+    changelog = providers.provider { rootProject.file("CHANGELOG.md").readText() }
+    type = ReleaseType.STABLE
+    modLoaders.add("fabric")
+    dryRun = modrinthId == null || modrinthToken == null
+    if (modrinthId != null) {
+        modrinth {
+            projectId = modrinthId
+            accessToken = modrinthToken.orEmpty()
+            minecraftVersions.addAll(mcReleases)
+            environment = ModrinthEnvironment.CLIENT_ONLY
+        }
+    }
 }

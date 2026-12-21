@@ -45,6 +45,19 @@ jobs:
           chmod +x ./gradlew
           ./gradlew ":${{ matrix.version }}-fabric:build" --no-daemon
 
+      - name: Publish to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.XAL_MODRINTH_TOKEN }}
+          MODRINTH_PROJECT: ${{ vars.XAL_MODRINTH_PROJECT_ID }}
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ] || [ -z "$MODRINTH_PROJECT" ]; then
+            echo "Modrinth publishing skipped (XAL_MODRINTH_TOKEN / XAL_MODRINTH_PROJECT_ID not configured)"
+            exit 0
+          fi
+          ./gradlew ":${{ matrix.version }}-fabric:publishMods" --no-daemon \
+            -Ppublish.modrinth="$MODRINTH_PROJECT" \
+            -Ppublish.modrinth.token="$MODRINTH_TOKEN"
+
       - name: Upload mod jars
         uses: actions/upload-artifact@v4
         with:

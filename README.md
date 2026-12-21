@@ -60,6 +60,22 @@ git tag v0.2.0
 git push origin v0.2.0
 ```
 
+## Publier sur Modrinth
+
+Chaque cible expose la tâche `publishMods` (plugin `me.modmuss50.mod-publish-plugin`) :
+
+```powershell
+# vérification à blanc (aucun jeton requis) : affiche ce qui serait publié
+./gradlew :26.4-fabric:publishMods
+
+# publication réelle
+./gradlew :26.4-fabric:publishMods -Ppublish.modrinth=<project-id> -Ppublish.modrinth.token=<jeton>
+```
+
+Sans `publish.modrinth` / `publish.modrinth.token` (ou la variable d'environnement `XAL_MODRINTH_TOKEN`), le plugin reste en `dryRun`. Chaque jar est publié avec sa version `0.2.0+<mc>`, ses versions Minecraft (`mod.mc_releases`) et l'environnement `CLIENT_ONLY`.
+
+Dans la Release GitHub, l'étape « Publish to Modrinth » s'exécute automatiquement si le secret `XAL_MODRINTH_TOKEN` et la variable `XAL_MODRINTH_PROJECT_ID` sont configurés dans le dépôt, sinon elle est ignorée.
+
 ## Construire
 
 Prérequis : JDK 25 (Gradle tourne sur Java 25, les cibles 1.21.11 compilent en `--release 21`), et XalLib publié en local ou résolu par JitPack.
