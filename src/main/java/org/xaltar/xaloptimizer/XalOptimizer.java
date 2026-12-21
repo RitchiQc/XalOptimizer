@@ -24,6 +24,7 @@ import org.xaltar.xallib.metrics.MetricsRegistry;
 import org.xaltar.xallib.safety.SafetyGuard;
 import org.xaltar.xallib.safety.SafetyResult;
 import org.xaltar.xaloptimizer.compat.CompatRules;
+import org.xaltar.xaloptimizer.feature.AntiLagFeature;
 import org.xaltar.xaloptimizer.feature.DynamicFpsFeature;
 import org.xaltar.xaloptimizer.feature.F3CacheFeature;
 import org.xaltar.xaloptimizer.feature.TextWidthFeature;
@@ -43,6 +44,7 @@ public final class XalOptimizer implements ClientModInitializer {
     private DynamicFpsFeature dynamicFps;
     private F3CacheFeature f3Cache;
     private TextWidthFeature textWidth;
+    private AntiLagFeature antiLag;
 
     public static XalOptimizer get() {
         return instance;
@@ -73,6 +75,12 @@ public final class XalOptimizer implements ClientModInitializer {
     public static TextWidthFeature textWidth() {
         XalOptimizer current = instance;
         return current == null ? null : current.textWidth;
+    }
+
+    /** AMD Anti-Lag 2 feature, or {@code null} when unavailable. */
+    public static AntiLagFeature antiLag() {
+        XalOptimizer current = instance;
+        return current == null ? null : current.antiLag;
     }
 
     /** Clears cached text widths after a resource reload or font option change. */
@@ -115,6 +123,10 @@ public final class XalOptimizer implements ClientModInitializer {
         features.register(f3Cache);
         textWidth = new TextWidthFeature(config, metrics);
         features.register(textWidth);
+        //? if >=26.4 {
+        antiLag = new AntiLagFeature(config, metrics);
+        features.register(antiLag);
+        //?}
 
         CompatResolver resolver = new CompatResolver(CompatRules.modRules(), CompatRules.conflictRules());
         List<InstalledMod> installedMods = new ArrayList<>();
@@ -141,6 +153,11 @@ public final class XalOptimizer implements ClientModInitializer {
         if (config.getBoolean("enabled") && config.getBoolean("textWidthCache")) {
             requested.add(TextWidthFeature.KEY);
         }
+        //? if >=26.4 {
+        if (config.getBoolean("enabled") && config.getBoolean("antilag2")) {
+            requested.add(AntiLagFeature.KEY);
+        }
+        //?}
         if (requested.removeAll(decision.disabledFeatures())) {
             LOG.info("Compat disabled features: " + decision.disabledFeatures());
         }
@@ -178,6 +195,7 @@ public final class XalOptimizer implements ClientModInitializer {
                 .defineInt("f3CacheMs", 250, 50, 2000, "F3 cache refresh interval in milliseconds")
                 .defineBoolean("textWidthCache", true, "Cache text width measurements")
                 .defineInt("textWidthCacheSize", 4096, 256, 65536, "Maximum cached text width entries")
+                .defineBoolean("antilag2", true, "AMD Anti-Lag 2 on Vulkan (Minecraft 26.4+)")
                 .defineInt("unfocusedFps", 30, 1, 260, "Framerate limit while the window is unfocused")
                 .defineInt("idleFps", 15, 1, 260, "Framerate limit after the idle timeout while unfocused")
                 .defineInt("idleSeconds", 300, 0, 7200, "Seconds before idle throttling (0 disables it)")

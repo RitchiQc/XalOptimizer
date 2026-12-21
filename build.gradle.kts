@@ -74,18 +74,36 @@ tasks.processResources {
     } else {
         "[\"F3CacheMixin264\"]"
     }
+    val latencyClientList = if (stonecutter.current.parsed >= "26.4") {
+        "[\"VulkanBackend264Mixin\", \"VulkanGpuSurface264Mixin\", \"VulkanDevice264Mixin\"]"
+    } else {
+        "[]"
+    }
+    val compatLevel = if (legacy) "JAVA_21" else "JAVA_25"
     val f3MixinsJson = "{\n" +
         "  \"required\": true,\n" +
         "  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n" +
-        "  \"compatibilityLevel\": \"${if (legacy) "JAVA_21" else "JAVA_25"}\",\n" +
+        "  \"compatibilityLevel\": \"$compatLevel\",\n" +
         "  \"client\": $f3ClientList,\n" +
         "  \"injectors\": {\n" +
         "    \"defaultRequire\": 1\n" +
         "  }\n" +
         "}\n"
+    val latencyMixinsJson = "{\n" +
+        "  \"required\": true,\n" +
+        "  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n" +
+        "  \"compatibilityLevel\": \"$compatLevel\",\n" +
+        "  \"client\": $latencyClientList,\n" +
+        "  \"injectors\": {\n" +
+        "    \"defaultRequire\": 1\n" +
+        "  }\n" +
+        "}\n"
     inputs.property("f3MixinsJson", f3MixinsJson)
+    inputs.property("latencyMixinsJson", latencyMixinsJson)
     doLast {
-        destinationDirectory.get().asFile.resolve("xaloptimizer.f3.mixins.json").writeText(f3MixinsJson)
+        val outDir = destinationDirectory.get().asFile
+        outDir.resolve("xaloptimizer.f3.mixins.json").writeText(f3MixinsJson)
+        outDir.resolve("xaloptimizer.latency.mixins.json").writeText(latencyMixinsJson)
     }
 }
 

@@ -53,5 +53,6 @@ class CompatRulesTest {
                 List.of(new InstalledMod("polydium", "1.4.48"), new InstalledMod("polyreflex", "0.2.4")));
         assertTrue(decision.warnings().stream().anyMatch(warning -> warning.contains("Polydium")));
         assertTrue(decision.warnings().stream().anyMatch(warning -> warning.contains("PolyReflex")));
+        assertTrue(decision.disabledFeatures().contains("antilag2"));
     }
 }
