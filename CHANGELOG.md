@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0
+## 0.2.0
 
-Première version (Phase 0).
+Première version publique (Phase 0 + Phase 1 + début Phase 2).
 
 - Build multi-version Stonecutter : `1.21.11`, `26.1`, `26.2`, `26.3`, `26.4` (Fabric), un jar par cible.
 - Intégration XalLib (Jar-in-Jar), aucune dépendance externe requise à l'exécution.

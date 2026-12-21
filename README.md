@@ -44,6 +44,19 @@ Vérifié via `./gradlew :26.4-fabric:runClient` et `./gradlew :1.21.11-fabric:r
 - Keybind + écran : démarrage validé sur 26.4 et 1.21.11 sans erreur (mixin `Options.processOptions` appliqué, catégorie `xaloptimizer:main` et `key.xaloptimizer.menu` enregistrés) ; l'ouverture de l'écran via la touche liée dans Contrôles reste à vérifier manuellement en jeu (non automatisable ici).
 - Commande `/xaloptimizer` : logique couverte par 5 tests unitaires (`XalCommandTest`) ; le mixin `ClientPacketListener.sendCommand` ne s'applique qu'à la connexion à un monde/serveur — à vérifier en jeu (non exercé au menu principal).
 
+## Publier une release
+
+Le workflow `.github/workflows/release.yml` se déclenche à la création d’un tag `v*` (par exemple `v0.2.0`) :
+
+1. il récupère `XalLib` au tag `v0.1.0` et le publie en local (`publishToMavenLocal`) ;
+2. il compile les 5 cibles (`1.21.11`, `26.1`, `26.2`, `26.3`, `26.4`) ;
+3. il publie une Release GitHub avec `xaloptimizer-<tag>.zip` (les 5 jars + `LICENSE.md` + `NOTICE`) et `SHA256SUMS`.
+
+```powershell
+git tag v0.2.0
+git push origin v0.2.0
+```
+
 ## Construire
 
 Prérequis : JDK 25 (Gradle tourne sur Java 25, les cibles 1.21.11 compilent en `--release 21`), et XalLib publié en local ou résolu par JitPack.
