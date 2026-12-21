@@ -10,3 +10,6 @@ Première version (Phase 0).
 - `SafetyGuard` : sentinelle anti-crash avec auto-désactivation de la dernière feature armée.
 - `MetricsRegistry` local par feature, journalisation via SLF4J.
 - Première feature : `dynamicFps` (limite de FPS réduite quand la fenêtre est sans focus, puis après un délai d'inactivité).
+- Feature `f3Cache` (Minecraft 1.21.11 à 26.3) : met en cache les lignes de l'écran F3 (`f3CacheMs`, 250 ms par défaut) et saute le calcul des entrées debug pendant l'intervalle ; cache `F3LineCache` testé unitairement. 26.4 en attente du nouveau système de debug.
+- Intégration du résolveur de compatibilité : classification Sodium/Iris/Voxy/Distant Horizons, désactivation de `dynamicFps` si le mod Dynamic FPS est présent, avertissements pour Polydium et PolyReflex.
+- Auto-désactivation anti-crash généralisée à toutes les features (clé de config repassée à `false`).

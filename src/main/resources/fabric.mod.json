@@ -22,6 +22,10 @@
     {
       "config": "xaloptimizer.client.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "xaloptimizer.f3.mixins.json",
+      "environment": "client"
     }
   ],
   "depends": {

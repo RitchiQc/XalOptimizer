@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "org.xaltar.xaloptimizer.mixin",
+  "compatibilityLevel": "${mixin_compat}",
+  "client": [
+    "F3CacheMixin",
+    "DebugScreenOverlayInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

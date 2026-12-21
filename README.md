@@ -5,21 +5,23 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 
 > Licence : **PolyForm Shield 1.0.0** (voir [LICENSE.md](LICENSE.md) et [NOTICE](NOTICE)).
 
-## État actuel (Phase 0)
+## État actuel (Phase 0 + début Phase 1)
 
 - Socle multi-version : 5 cibles Stonecutter (`1.21.11`, `26.1`, `26.2`, `26.3`, `26.4`), un jar par cible.
 - `fabric.mod.json` minimal : `fabricloader`, `minecraft`, `java` uniquement.
 - Configuration JSON typée (`config/xaloptimizer.json`), profils `performance` et `battery`, migrations, sauvegarde atomique via XalLib.
 - Sentinelle anti-crash (`config/xal-safety.json`) : si une session se termine mal, la dernière feature armée est auto-désactivée et retirée de la config.
 - Métriques locales par feature (`org.xaltar.xallib.metrics`).
-- Première feature : **`dynamicFps`** — abaisse la limite de FPS quand la fenêtre du jeu n'a plus le focus (30 FPS par défaut) puis après le délai d'inactivité (15 FPS par défaut, 300 s). Restaure la limite d'origine à la fermeture / désactivation.
+- **Résolveur de compatibilité** (`CompatResolver` de XalLib + `CompatRules`) : classe les mods installés (Sodium, Iris, Voxy, Distant Horizons), désactive `dynamicFps` si le mod Dynamic FPS est présent, avertit pour Polydium / PolyReflex et détecte les mods OpenGL-only.
+- Feature **`dynamicFps`** — abaisse la limite de FPS quand la fenêtre du jeu n'a plus le focus (30 FPS par défaut) puis après le délai d'inactivité (15 FPS par défaut, 300 s). Restaure la limite d'origine à la fermeture / désactivation.
+- Feature **`f3Cache`** (Minecraft 1.21.11 à 26.3) — met en cache les lignes de l'écran F3 entre deux rafraîchissements (`f3CacheMs`, 250 ms par défaut) et saute le calcul des entrées debug pendant l'intervalle. Le nouveau système de debug de 26.4 n'est pas encore pris en charge.
 
 ## Feuille de route
 
 | Phase | Contenu |
 |---|---|
-| 0 | Socle, config, safety, metrics, `dynamicFps` |
-| 1 | `f3Cache`, `guiItemCache`, `entityCullCache`, `entityShadowCache`, `quickPackLoad`, `sodiumCompat`, écran de config + keybind + commande |
+| 0 | Socle, config, safety, metrics, `dynamicFps`, résolveur de compatibilité (`CompatResolver` + règles) — fait |
+| 1 | `f3Cache` (1.21.11–26.3, fait), puis `guiItemCache`, `entityShadowCache`, `quickPackLoad`, écran de config + keybind + commande, cache F3 pour 26.4 |
 | 1.5 | NeoForge, particules, cache HUD |
 | 2 | Latence Vulkan 26.2+ (Reflex / Anti-Lag 2) et via XalVulkan |
 | 3 | Upscaling (FSR 3.1 → FSR 4.1.2 Redstone → DLSS 4.5) |
@@ -35,6 +37,10 @@ Prérequis : JDK 25 (Gradle tourne sur Java 25, les cibles 1.21.11 compilent en 
 
 # liste des nœuds :
 ./gradlew projects
+
+# changer la version active (réécrit src/ selon les commentaires Stonecutter) :
+./gradlew "Set active project to 1.21.11-fabric"
+./gradlew "Refresh active project"
 ```
 
 Le jar est produit dans `versions/<cible>-fabric/build/libs/xaloptimizer-<version>+<mc>.jar`.

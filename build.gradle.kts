@@ -69,6 +69,15 @@ tasks.processResources {
     inputs.properties(props)
     filesMatching("fabric.mod.json") { expand(props) }
     filesMatching("*.mixins.json") { expand(props) }
+    if (stonecutter.current.parsed >= "26.4") {
+        exclude("xaloptimizer.f3.mixins.json")
+        doLast {
+            val target = destinationDirectory.get().asFile.resolve("xaloptimizer.f3.mixins.json")
+            target.writeText(
+                "{\n  \"required\": true,\n  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n  \"client\": []\n}\n"
+            )
+        }
+    }
 }
 
 tasks.test {

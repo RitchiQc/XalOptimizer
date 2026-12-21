@@ -11,6 +11,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.xaltar.xallib.compat.CompatDecision;
+import org.xaltar.xallib.compat.CompatResolver;
+import org.xaltar.xallib.compat.GraphicsMode;
+import org.xaltar.xallib.compat.InstalledMod;
 import org.xaltar.xallib.config.XalConfig;
 import org.xaltar.xallib.feature.FeatureRegistry;
 import org.xaltar.xallib.log.LogLevel;
@@ -19,7 +23,9 @@ import org.xaltar.xallib.log.XalLog;
 import org.xaltar.xallib.metrics.MetricsRegistry;
 import org.xaltar.xallib.safety.SafetyGuard;
 import org.xaltar.xallib.safety.SafetyResult;
+import org.xaltar.xaloptimizer.compat.CompatRules;
 import org.xaltar.xaloptimizer.feature.DynamicFpsFeature;
+import org.xaltar.xaloptimizer.feature.F3CacheFeature;
 
 /** Client entrypoint: configuration, safety guard, metrics and features. */
 public final class XalOptimizer implements ClientModInitializer {
@@ -34,6 +40,7 @@ public final class XalOptimizer implements ClientModInitializer {
     private MetricsRegistry metrics;
     private SafetyGuard safety;
     private DynamicFpsFeature dynamicFps;
+    private F3CacheFeature f3Cache;
 
     public static XalOptimizer get() {
         return instance;
@@ -52,6 +59,12 @@ public final class XalOptimizer implements ClientModInitializer {
     public static MetricsRegistry metrics() {
         XalOptimizer current = instance;
         return current == null ? null : current.metrics;
+    }
+
+    /** F3 debug cache feature, or {@code null} when unavailable. */
+    public static F3CacheFeature f3Cache() {
+        XalOptimizer current = instance;
+        return current == null ? null : current.f3Cache;
     }
 
     /** Called at the end of every client tick by the mixin. */
@@ -82,10 +95,37 @@ public final class XalOptimizer implements ClientModInitializer {
         safety = new SafetyGuard(configDir.resolve("xal-safety.json"));
         dynamicFps = new DynamicFpsFeature(config, metrics);
         features.register(dynamicFps);
+        //? if <26.4 {
+        /*f3Cache = new F3CacheFeature(config, metrics);
+        features.register(f3Cache);
+        *///?}
+
+        CompatResolver resolver = new CompatResolver(CompatRules.modRules(), CompatRules.conflictRules());
+        List<InstalledMod> installedMods = new ArrayList<>();
+        FabricLoader.getInstance().getAllMods().forEach(container -> installedMods.add(
+                new InstalledMod(container.getMetadata().getId(), container.getMetadata().getVersion().getFriendlyString())));
+        String minecraftVersion = FabricLoader.getInstance().getModContainer("minecraft")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("");
+        CompatDecision decision = resolver.resolve(GraphicsMode.AUTO, minecraftVersion, false, installedMods);
+        for (String reason : decision.reasons()) {
+            LOG.info("Compat: " + reason);
+        }
+        for (String warning : decision.warnings()) {
+            LOG.warn("Compat: " + warning);
+        }
 
         List<String> requested = new ArrayList<>();
         if (config.getBoolean("enabled") && config.getBoolean("dynamicFps")) {
             requested.add(DynamicFpsFeature.KEY);
+        }
+        //? if <26.4 {
+        /*if (config.getBoolean("enabled") && config.getBoolean("f3Cache")) {
+            requested.add(F3CacheFeature.KEY);
+        }
+        *///?}
+        if (requested.removeAll(decision.disabledFeatures())) {
+            LOG.info("Compat disabled features: " + decision.disabledFeatures());
         }
 
         SafetyResult result = safety.beginSession(requested);
@@ -93,10 +133,12 @@ public final class XalOptimizer implements ClientModInitializer {
             String culprit = result.autoDisabledFeature();
             LOG.warn("Previous session ended unexpectedly"
                     + (culprit == null ? "" : "; auto-disabled feature '" + culprit + "'"));
-            if (DynamicFpsFeature.KEY.equals(culprit)) {
-                requested.remove(DynamicFpsFeature.KEY);
-                config.set("dynamicFps", false);
-                saveConfig();
+            if (culprit != null) {
+                requested.remove(culprit);
+                if (config.keys().contains(culprit)) {
+                    config.set(culprit, false);
+                    saveConfig();
+                }
             }
         }
         if (result.safeMode()) {
@@ -115,6 +157,8 @@ public final class XalOptimizer implements ClientModInitializer {
         return new XalConfig(file, 1)
                 .defineBoolean("enabled", true, "Master switch for every XalOptimizer feature")
                 .defineBoolean("dynamicFps", true, "Lower the framerate limit while the window is unfocused")
+                .defineBoolean("f3Cache", true, "Cache the F3 debug screen lines between refreshes")
+                .defineInt("f3CacheMs", 250, 50, 2000, "F3 cache refresh interval in milliseconds")
                 .defineInt("unfocusedFps", 30, 1, 260, "Framerate limit while the window is unfocused")
                 .defineInt("idleFps", 15, 1, 260, "Framerate limit after the idle timeout while unfocused")
                 .defineInt("idleSeconds", 300, 0, 7200, "Seconds before idle throttling (0 disables it)")
