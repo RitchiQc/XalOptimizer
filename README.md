@@ -19,13 +19,14 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 - Feature **`antilag2`** (Minecraft 26.2+, Vulkan) — active l'extension `VK_AMD_anti_lag` à la création du device Vulkan (vérification préalable de `VkPhysicalDeviceAntiLagFeaturesAMD`, repli sans extension si échec) et envoie les marqueurs de présentation (`vkAntiLagUpdateAMD`, `VK_ANTI_LAG_STAGE_PRESENT_AMD`) avant chaque `present`. GPU AMD requis pour l'effet ; NVIDIA Reflex (`VK_NV_low_latency2`) reste à venir.
 - Feature **`quickPackLoad`** — index trié des entrées ZIP par pack (`FilePackResources.listResources` / `getNamespaces` réécrits via un mixin dans `net.minecraft.server.packs`) : recherche par préfixe en O(log n + k) au lieu de scanner toutes les entrées, cache faible par `ZipFile` ; désactivé si le mod `quick-pack` est présent.
 - **Keybind + écran de réglages** (`key.xaloptimizer.menu`, catégorie « XalOptimizer » dans Contrôles, non lié par défaut) : ouvre un écran vanilla listant chaque feature avec un bouton ON/OFF qui met à jour la config et active/désactive la feature à chaud. Touche ajoutée à `Options.keyMappings` via un mixin sur `Options.processOptions` (chargement/sauvegarde vanilla), écran géré par `Minecraft.setScreen`/`screen` (≤ 26.1) ou `Minecraft.gui.setScreen`/`screen()` (≥ 26.2).
+- **Commande client `/xaloptimizer`** (interceptée dans `ClientPacketListener.sendCommand`, jamais envoyée au serveur) : `list`, `open`, `toggle <feature>`, `on <feature>`, `off <feature>` ; retour dans le chat via `displayClientMessage` (1.21.11) ou `sendSystemMessage` (26.1+).
 
 ## Feuille de route
 
 | Phase | Contenu |
 |---|---|
 | 0 | Socle, config, safety, metrics, `dynamicFps`, résolveur de compatibilité (`CompatResolver` + règles) — fait |
-| 1 | `f3Cache` (1.21.11–26.4, fait), `textWidthCache` (fait), `quickPackLoad` (fait), keybind + écran de réglages (fait), puis `guiItemCache` et commande `/xaloptimizer` |
+| 1 | `f3Cache` (1.21.11–26.4, fait), `textWidthCache` (fait), `quickPackLoad` (fait), keybind + écran de réglages (fait), commande `/xaloptimizer` (fait), puis `guiItemCache` |
 | 1.5 | NeoForge, particules, cache HUD |
 | 2 | Latence Vulkan : Anti-Lag 2 (26.2–26.4, fait) ; Reflex (`VK_NV_low_latency2`) et XalVulkan à faire |
 | 3 | Upscaling (FSR 3.1 → FSR 4.1.2 Redstone → DLSS 4.5) |
@@ -41,6 +42,7 @@ Vérifié via `./gradlew :26.4-fabric:runClient` et `./gradlew :1.21.11-fabric:r
 - Anti-Lag 2 (26.2 et 26.3, RX 9070 XT) : validé également (Vulkan natif activé via `preferredGraphicsBackend:"vulkan"` dans `options.txt`, ces versions démarrant en OpenGL par défaut) — mêmes logs `enabling VK_AMD_anti_lag` / `active`, 4 features actives, aucune erreur de mixin. En 26.3, `DebugScreenOverlay.extractLines` prend un 4ᵉ paramètre `int` : variante dédiée dans le mixin F3.
 - `quickPackLoad` : validé sur 26.4 (Vulkan) et 1.21.11 (OpenGL, chemin remappé) — `enabled features: [..., quickPackLoad, ...]`, rechargement des ressources et création des atlases sans erreur, aucune exception de mixin. L'accès au détenteur ZIP privé se fait par réflexion indépendante des noms (compatible intermédiaire).
 - Keybind + écran : démarrage validé sur 26.4 et 1.21.11 sans erreur (mixin `Options.processOptions` appliqué, catégorie `xaloptimizer:main` et `key.xaloptimizer.menu` enregistrés) ; l'ouverture de l'écran via la touche liée dans Contrôles reste à vérifier manuellement en jeu (non automatisable ici).
+- Commande `/xaloptimizer` : logique couverte par 5 tests unitaires (`XalCommandTest`) ; le mixin `ClientPacketListener.sendCommand` ne s'applique qu'à la connexion à un monde/serveur — à vérifier en jeu (non exercé au menu principal).
 
 ## Construire
 
