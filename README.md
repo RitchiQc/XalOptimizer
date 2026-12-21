@@ -17,13 +17,14 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 - Feature **`f3Cache`** (Minecraft 1.21.11 à 26.4) — met en cache les lignes de l'écran F3 entre deux rafraîchissements (`f3CacheMs`, 250 ms par défaut) et saute le calcul des entrées debug pendant l'intervalle. Sur 1.21.11–26.3 les listes de lignes sont mises en cache ; sur 26.4 les sorties de chaque entrée (lignes, groupes, faits, renderers) sont enregistrées puis rejouées.
 - Feature **`textWidthCache`** — cache LRU (`textWidthCacheSize`, 4096 entrées par défaut) des mesures `Font.width(String)`, invalidé à chaque rechargement de ressources ou changement d'options de police (`reloadResourcePacks` / `updateFontOptions`).
 - Feature **`antilag2`** (Minecraft 26.2+, Vulkan) — active l'extension `VK_AMD_anti_lag` à la création du device Vulkan (vérification préalable de `VkPhysicalDeviceAntiLagFeaturesAMD`, repli sans extension si échec) et envoie les marqueurs de présentation (`vkAntiLagUpdateAMD`, `VK_ANTI_LAG_STAGE_PRESENT_AMD`) avant chaque `present`. GPU AMD requis pour l'effet ; NVIDIA Reflex (`VK_NV_low_latency2`) reste à venir.
+- Feature **`quickPackLoad`** — index trié des entrées ZIP par pack (`FilePackResources.listResources` / `getNamespaces` réécrits via un mixin dans `net.minecraft.server.packs`) : recherche par préfixe en O(log n + k) au lieu de scanner toutes les entrées, cache faible par `ZipFile` ; désactivé si le mod `quick-pack` est présent.
 
 ## Feuille de route
 
 | Phase | Contenu |
 |---|---|
 | 0 | Socle, config, safety, metrics, `dynamicFps`, résolveur de compatibilité (`CompatResolver` + règles) — fait |
-| 1 | `f3Cache` (1.21.11–26.4, fait), `textWidthCache` (fait), puis `guiItemCache`, `entityShadowCache`, `quickPackLoad`, écran de config + keybind + commande |
+| 1 | `f3Cache` (1.21.11–26.4, fait), `textWidthCache` (fait), `quickPackLoad` (fait), puis `guiItemCache`, écran de config + keybind + commande |
 | 1.5 | NeoForge, particules, cache HUD |
 | 2 | Latence Vulkan : Anti-Lag 2 (26.2–26.4, fait) ; Reflex (`VK_NV_low_latency2`) et XalVulkan à faire |
 | 3 | Upscaling (FSR 3.1 → FSR 4.1.2 Redstone → DLSS 4.5) |
@@ -37,6 +38,7 @@ Vérifié via `./gradlew :26.4-fabric:runClient` et `./gradlew :1.21.11-fabric:r
 - Récupération après crash : après un arrêt forcé du client 26.4, le lancement suivant journalise `Previous session ended unexpectedly; auto-disabled feature 'textWidthCache'`, repasse `textWidthCache` à `false` dans la config et n'active que `[dynamicFps, f3Cache]`.
 - Anti-Lag 2 (26.4, RX 9070 XT) : `AMD Anti-Lag 2: enabling VK_AMD_anti_lag at device creation` puis `AMD Anti-Lag 2: active (presentation markers enabled)` — features `[textWidthCache, dynamicFps, antilag2, f3Cache]`, aucun crash ni erreur de mixin.
 - Anti-Lag 2 (26.2 et 26.3, RX 9070 XT) : validé également (Vulkan natif activé via `preferredGraphicsBackend:"vulkan"` dans `options.txt`, ces versions démarrant en OpenGL par défaut) — mêmes logs `enabling VK_AMD_anti_lag` / `active`, 4 features actives, aucune erreur de mixin. En 26.3, `DebugScreenOverlay.extractLines` prend un 4ᵉ paramètre `int` : variante dédiée dans le mixin F3.
+- `quickPackLoad` : validé sur 26.4 (Vulkan) et 1.21.11 (OpenGL, chemin remappé) — `enabled features: [..., quickPackLoad, ...]`, rechargement des ressources et création des atlases sans erreur, aucune exception de mixin. L'accès au détenteur ZIP privé se fait par réflexion indépendante des noms (compatible intermédiaire).
 
 ## Construire
 

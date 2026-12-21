@@ -37,6 +37,13 @@ class CompatRulesTest {
     }
 
     @Test
+    void disablesQuickPackLoadWhenQuickPackModIsInstalled() {
+        CompatDecision decision = resolver().resolve(
+                GraphicsMode.AUTO, "26.4.1", false, List.of(new InstalledMod("quick-pack", "1.0.0")));
+        assertTrue(decision.disabledFeatures().contains("quickPackLoad"));
+    }
+
+    @Test
     void voxyForcesOpenGl() {
         CompatDecision decision = resolver().resolve(
                 GraphicsMode.AUTO, "26.4.1", false, List.of(new InstalledMod("voxy", "0.2.20")));

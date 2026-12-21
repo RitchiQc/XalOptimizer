@@ -30,6 +30,10 @@
     {
       "config": "xaloptimizer.latency.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "xaloptimizer.pack.mixins.json",
+      "environment": "client"
     }
   ],
   "depends": {

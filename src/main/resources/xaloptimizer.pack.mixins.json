@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "org.xaltar.xaloptimizer.mixin.pack",
+  "compatibilityLevel": "${mixin_compat}",
+  "client": [
+    "XalFilePackResourcesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

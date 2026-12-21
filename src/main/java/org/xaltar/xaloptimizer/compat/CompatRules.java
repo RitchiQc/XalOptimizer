@@ -27,6 +27,10 @@ public final class CompatRules {
                         "dynamic_fps",
                         "Dynamic FPS is already installed: XalOptimizer's dynamicFps is disabled",
                         DynamicFpsFeature.KEY),
+                ConflictRule.disableFeature(
+                        "quick-pack",
+                        "quick-pack already optimises pack ZIP loading: XalOptimizer's quickPackLoad is disabled",
+                        "quickPackLoad"),
                 ConflictRule.forceOpenGl("voxy", "Voxy requires OpenGL: Vulkan features are unavailable"),
                 ConflictRule.warn(
                         "polydium",

@@ -27,6 +27,7 @@ import org.xaltar.xaloptimizer.compat.CompatRules;
 import org.xaltar.xaloptimizer.feature.AntiLagFeature;
 import org.xaltar.xaloptimizer.feature.DynamicFpsFeature;
 import org.xaltar.xaloptimizer.feature.F3CacheFeature;
+import org.xaltar.xaloptimizer.feature.QuickPackFeature;
 import org.xaltar.xaloptimizer.feature.TextWidthFeature;
 
 /** Client entrypoint: configuration, safety guard, metrics and features. */
@@ -45,6 +46,7 @@ public final class XalOptimizer implements ClientModInitializer {
     private F3CacheFeature f3Cache;
     private TextWidthFeature textWidth;
     private AntiLagFeature antiLag;
+    private QuickPackFeature quickPack;
 
     public static XalOptimizer get() {
         return instance;
@@ -81,6 +83,12 @@ public final class XalOptimizer implements ClientModInitializer {
     public static AntiLagFeature antiLag() {
         XalOptimizer current = instance;
         return current == null ? null : current.antiLag;
+    }
+
+    /** Quick pack loading feature, or {@code null} when unavailable. */
+    public static QuickPackFeature quickPack() {
+        XalOptimizer current = instance;
+        return current == null ? null : current.quickPack;
     }
 
     /** Clears cached text widths after a resource reload or font option change. */
@@ -123,6 +131,8 @@ public final class XalOptimizer implements ClientModInitializer {
         features.register(f3Cache);
         textWidth = new TextWidthFeature(config, metrics);
         features.register(textWidth);
+        quickPack = new QuickPackFeature(config, metrics);
+        features.register(quickPack);
         //? if >=26.2 {
         antiLag = new AntiLagFeature(config, metrics);
         features.register(antiLag);
@@ -152,6 +162,9 @@ public final class XalOptimizer implements ClientModInitializer {
         }
         if (config.getBoolean("enabled") && config.getBoolean("textWidthCache")) {
             requested.add(TextWidthFeature.KEY);
+        }
+        if (config.getBoolean("enabled") && config.getBoolean("quickPackLoad")) {
+            requested.add(QuickPackFeature.KEY);
         }
         //? if >=26.2 {
         if (config.getBoolean("enabled") && config.getBoolean("antilag2")) {
@@ -195,6 +208,7 @@ public final class XalOptimizer implements ClientModInitializer {
                 .defineInt("f3CacheMs", 250, 50, 2000, "F3 cache refresh interval in milliseconds")
                 .defineBoolean("textWidthCache", true, "Cache text width measurements")
                 .defineInt("textWidthCacheSize", 4096, 256, 65536, "Maximum cached text width entries")
+                .defineBoolean("quickPackLoad", true, "Index pack ZIP entries for faster listings")
                 .defineBoolean("antilag2", true, "AMD Anti-Lag 2 on Vulkan (Minecraft 26.2+)")
                 .defineInt("unfocusedFps", 30, 1, 260, "Framerate limit while the window is unfocused")
                 .defineInt("idleFps", 15, 1, 260, "Framerate limit after the idle timeout while unfocused")
