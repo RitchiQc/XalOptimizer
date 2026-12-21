@@ -111,10 +111,8 @@ public final class XalOptimizer implements ClientModInitializer {
         safety = new SafetyGuard(configDir.resolve("xal-safety.json"));
         dynamicFps = new DynamicFpsFeature(config, metrics);
         features.register(dynamicFps);
-        //? if <26.4 {
-        /*f3Cache = new F3CacheFeature(config, metrics);
+        f3Cache = new F3CacheFeature(config, metrics);
         features.register(f3Cache);
-        *///?}
         textWidth = new TextWidthFeature(config, metrics);
         features.register(textWidth);
 
@@ -137,11 +135,9 @@ public final class XalOptimizer implements ClientModInitializer {
         if (config.getBoolean("enabled") && config.getBoolean("dynamicFps")) {
             requested.add(DynamicFpsFeature.KEY);
         }
-        //? if <26.4 {
-        /*if (config.getBoolean("enabled") && config.getBoolean("f3Cache")) {
+        if (config.getBoolean("enabled") && config.getBoolean("f3Cache")) {
             requested.add(F3CacheFeature.KEY);
         }
-        *///?}
         if (config.getBoolean("enabled") && config.getBoolean("textWidthCache")) {
             requested.add(TextWidthFeature.KEY);
         }

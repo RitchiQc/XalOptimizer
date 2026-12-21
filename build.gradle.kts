@@ -69,14 +69,23 @@ tasks.processResources {
     inputs.properties(props)
     filesMatching("fabric.mod.json") { expand(props) }
     filesMatching("*.mixins.json") { expand(props) }
-    if (stonecutter.current.parsed >= "26.4") {
-        exclude("xaloptimizer.f3.mixins.json")
-        doLast {
-            val target = destinationDirectory.get().asFile.resolve("xaloptimizer.f3.mixins.json")
-            target.writeText(
-                "{\n  \"required\": true,\n  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n  \"client\": []\n}\n"
-            )
-        }
+    val f3ClientList = if (stonecutter.current.parsed < "26.4") {
+        "[\"F3CacheMixin\", \"DebugScreenOverlayInvoker\"]"
+    } else {
+        "[\"F3CacheMixin264\"]"
+    }
+    val f3MixinsJson = "{\n" +
+        "  \"required\": true,\n" +
+        "  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n" +
+        "  \"compatibilityLevel\": \"${if (legacy) "JAVA_21" else "JAVA_25"}\",\n" +
+        "  \"client\": $f3ClientList,\n" +
+        "  \"injectors\": {\n" +
+        "    \"defaultRequire\": 1\n" +
+        "  }\n" +
+        "}\n"
+    inputs.property("f3MixinsJson", f3MixinsJson)
+    doLast {
+        destinationDirectory.get().asFile.resolve("xaloptimizer.f3.mixins.json").writeText(f3MixinsJson)
     }
 }
 

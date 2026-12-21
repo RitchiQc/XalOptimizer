@@ -7,7 +7,7 @@ import org.xaltar.xallib.metrics.MetricsRegistry;
 /**
  * Caches the F3 debug screen lines between refreshes instead of recomputing every entry each frame.
  *
- * <p>Available on Minecraft 1.21.11 to 26.3. The 26.4 debug screen rewrite is not supported yet.</p>
+ * <p>Available on every supported Minecraft version (1.21.11 to 26.4).</p>
  */
 public final class F3CacheFeature implements Feature {
     public static final String KEY = "f3Cache";

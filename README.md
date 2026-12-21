@@ -14,7 +14,7 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 - Métriques locales par feature (`org.xaltar.xallib.metrics`).
 - **Résolveur de compatibilité** (`CompatResolver` de XalLib + `CompatRules`) : classe les mods installés (Sodium, Iris, Voxy, Distant Horizons), désactive `dynamicFps` si le mod Dynamic FPS est présent, avertit pour Polydium / PolyReflex et détecte les mods OpenGL-only.
 - Feature **`dynamicFps`** — abaisse la limite de FPS quand la fenêtre du jeu n'a plus le focus (30 FPS par défaut) puis après le délai d'inactivité (15 FPS par défaut, 300 s). Restaure la limite d'origine à la fermeture / désactivation.
-- Feature **`f3Cache`** (Minecraft 1.21.11 à 26.3) — met en cache les lignes de l'écran F3 entre deux rafraîchissements (`f3CacheMs`, 250 ms par défaut) et saute le calcul des entrées debug pendant l'intervalle. Le nouveau système de debug de 26.4 n'est pas encore pris en charge.
+- Feature **`f3Cache`** (Minecraft 1.21.11 à 26.4) — met en cache les lignes de l'écran F3 entre deux rafraîchissements (`f3CacheMs`, 250 ms par défaut) et saute le calcul des entrées debug pendant l'intervalle. Sur 1.21.11–26.3 les listes de lignes sont mises en cache ; sur 26.4 les sorties de chaque entrée (lignes, groupes, faits, renderers) sont enregistrées puis rejouées.
 - Feature **`textWidthCache`** — cache LRU (`textWidthCacheSize`, 4096 entrées par défaut) des mesures `Font.width(String)`, invalidé à chaque rechargement de ressources ou changement d'options de police (`reloadResourcePacks` / `updateFontOptions`).
 
 ## Feuille de route
@@ -22,7 +22,7 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 | Phase | Contenu |
 |---|---|
 | 0 | Socle, config, safety, metrics, `dynamicFps`, résolveur de compatibilité (`CompatResolver` + règles) — fait |
-| 1 | `f3Cache` (1.21.11–26.3, fait), `textWidthCache` (fait), puis `guiItemCache`, `entityShadowCache`, `quickPackLoad`, écran de config + keybind + commande, cache F3 pour 26.4 |
+| 1 | `f3Cache` (1.21.11–26.4, fait), `textWidthCache` (fait), puis `guiItemCache`, `entityShadowCache`, `quickPackLoad`, écran de config + keybind + commande |
 | 1.5 | NeoForge, particules, cache HUD |
 | 2 | Latence Vulkan 26.2+ (Reflex / Anti-Lag 2) et via XalVulkan |
 | 3 | Upscaling (FSR 3.1 → FSR 4.1.2 Redstone → DLSS 4.5) |
