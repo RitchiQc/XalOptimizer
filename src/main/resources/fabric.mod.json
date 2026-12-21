@@ -16,6 +16,9 @@
   "entrypoints": {
     "client": [
       "org.xaltar.xaloptimizer.XalOptimizer"
+    ],
+    "modmenu": [
+      "org.xaltar.xaloptimizer.compat.ModMenuIntegration"
     ]
   },
   "mixins": [

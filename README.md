@@ -21,6 +21,7 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 - Feature **`quickPackLoad`** — index trié des entrées ZIP par pack (`FilePackResources.listResources` / `getNamespaces` réécrits via un mixin dans `net.minecraft.server.packs`) : recherche par préfixe en O(log n + k) au lieu de scanner toutes les entrées, cache faible par `ZipFile` ; désactivé si le mod `quick-pack` est présent.
 - **Keybind + écran de réglages** (`key.xaloptimizer.menu`, catégorie « XalOptimizer » dans Contrôles, non lié par défaut) : ouvre un écran vanilla listant chaque feature avec un bouton ON/OFF qui met à jour la config et active/désactive la feature à chaud. Touche ajoutée à `Options.keyMappings` via un mixin sur `Options.processOptions` (chargement/sauvegarde vanilla), écran géré par `Minecraft.setScreen`/`screen` (≤ 26.1) ou `Minecraft.gui.setScreen`/`screen()` (≥ 26.2).
 - **Commande client `/xaloptimizer`** (interceptée dans `ClientPacketListener.sendCommand`, jamais envoyée au serveur) : `list`, `open`, `toggle <feature>`, `on <feature>`, `off <feature>` ; retour dans le chat via `displayClientMessage` (1.21.11) ou `sendSystemMessage` (26.1+).
+- **Intégration Mod Menu optionnelle** : l'écran de réglages est exposé dans la liste des mods (entrypoint `modmenu`, dépendance `com.terraformersmc:modmenu` en `compileOnly` par version dans `stonecutter.properties.toml`) ; l'écran revient à l'écran parent à la fermeture.
 
 ## Feuille de route
 
@@ -46,6 +47,7 @@ Vérifié via `./gradlew :26.4-fabric:runClient` et `./gradlew :1.21.11-fabric:r
 - Commande `/xaloptimizer` : logique couverte par 5 tests unitaires (`XalCommandTest`) ; le mixin `ClientPacketListener.sendCommand` ne s'applique qu'à la connexion à un monde/serveur — à vérifier en jeu (non exercé au menu principal).
 - `dynamicFps` batterie : `PowerStatus` (FFM Java 25, `GetSystemPowerStatus`) exécuté à chaque tick sur 26.4 sans erreur ni crash (machine de test sur secteur → pas de plafond appliqué) ; sur 1.21.11 le stub compile (Java 21).
 - NVIDIA Reflex (26.4, RX 9070 XT) : `reflex` figure dans les features actives et le device/swapchain sont patchés sans erreur ; le GPU ne supportant pas `VK_NV_low_latency2`, le mod journalise `NVIDIA Reflex: VK_NV_low_latency2 not supported on this device, skipping` et laisse passer la création de swapchain normalement (aucun crash). Le chemin NVIDIA complet (sleep mode + marqueurs) reste à valider sur un GPU RTX.
+- Mod Menu (26.4.1) : client lancé avec `modmenu-22.0.0-rc.3.jar` + `fabric-api-0.170.0+26.4.1.jar` dans `run/mods` → `Loading 53 mods` incluant `modmenu 22.0.0-rc.3` et `xaloptimizer 0.2.0+26.4`, aucune erreur ; l'écran de réglages est exposé via l'entrypoint `modmenu` (bouton de configuration dans la liste des mods).
 
 ## Publier une release
 

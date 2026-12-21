@@ -11,8 +11,28 @@ import org.xaltar.xaloptimizer.XalOptimizer;
 
 /** Minimal vanilla screen toggling XalOptimizer features. */
 public final class XalOptimizerScreen extends Screen {
+    private final Screen parent;
+
     public XalOptimizerScreen() {
+        this(null);
+    }
+
+    public XalOptimizerScreen(Screen parent) {
         super(Component.literal("XalOptimizer"));
+        this.parent = parent;
+    }
+
+    @Override
+    public void onClose() {
+        if (parent != null) {
+            //? if >=26.2 {
+            this.minecraft.gui.setScreen(parent);
+            //?} else {
+            /*this.minecraft.setScreen(parent);
+            *///?}
+            return;
+        }
+        super.onClose();
     }
 
     public static Screen currentScreen(Minecraft client) {

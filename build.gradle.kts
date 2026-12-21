@@ -24,6 +24,7 @@ val modGroup: String = property("mod.group") as String
 val modMcCompat: String = property("mod.mc_compat") as String
 val fabricLoaderVersion: String = property("deps.fabric_loader") as String
 val xallibVersion: String = property("deps.xallib") as String
+val modmenuVersion: String = property("deps.modmenu") as String
 val javaVersion: Int = (property("deps.java") as String).toInt()
 
 group = modGroup
@@ -36,6 +37,11 @@ base {
 repositories {
     mavenLocal()
     maven("https://jitpack.io")
+    maven("https://maven.terraformersmc.com/releases/") {
+        content {
+            includeGroup("com.terraformersmc")
+        }
+    }
     mavenCentral()
 }
 
@@ -56,6 +62,12 @@ dependencies {
     add("modImplementation", "net.fabricmc:fabric-loader:$fabricLoaderVersion")
     add("implementation", "org.xaltar:xallib:$xallibVersion")
     add("include", "org.xaltar:xallib:$xallibVersion")
+    val modmenuDependency = "com.terraformersmc:modmenu:$modmenuVersion"
+    if (legacy) {
+        add("modCompileOnly", modmenuDependency)
+    } else {
+        add("compileOnly", modmenuDependency)
+    }
     add("testImplementation", "org.junit.jupiter:junit-jupiter:5.11.4")
     add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
 }
