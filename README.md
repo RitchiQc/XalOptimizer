@@ -17,6 +17,7 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 - Feature **`f3Cache`** (Minecraft 1.21.11 à 26.4) — met en cache les lignes de l'écran F3 entre deux rafraîchissements (`f3CacheMs`, 250 ms par défaut) et saute le calcul des entrées debug pendant l'intervalle. Sur 1.21.11–26.3 les listes de lignes sont mises en cache ; sur 26.4 les sorties de chaque entrée (lignes, groupes, faits, renderers) sont enregistrées puis rejouées.
 - Feature **`textWidthCache`** — cache LRU (`textWidthCacheSize`, 4096 entrées par défaut) des mesures `Font.width(String)`, invalidé à chaque rechargement de ressources ou changement d'options de police (`reloadResourcePacks` / `updateFontOptions`).
 - Feature **`antilag2`** (Minecraft 26.2+, Vulkan) — active l'extension `VK_AMD_anti_lag` à la création du device Vulkan (vérification préalable de `VkPhysicalDeviceAntiLagFeaturesAMD`, repli sans extension si échec) et envoie les marqueurs de présentation (`vkAntiLagUpdateAMD`, `VK_ANTI_LAG_STAGE_PRESENT_AMD`) avant chaque `present`. GPU AMD requis pour l'effet ; NVIDIA Reflex (`VK_NV_low_latency2`) reste à venir.
+- Feature **`reflex`** (Minecraft 26.2+, Vulkan, NVIDIA) — active `VK_NV_low_latency2` à la création du device (vérifiée via `vkEnumerateDeviceExtensionProperties`, ignorée proprement sur GPU non NVIDIA avec un log « not supported »), crée la swapchain avec `VkSwapchainLatencyCreateInfoNV`, règle le mode faible latence (`vkSetLatencySleepModeNV`) et émet les marqueurs `vkSetLatencyMarkerNV` (SIMULATION, RENDERSUBMIT, PRESENT) autour de chaque frame. Non testable sur la machine de dev AMD : le chemin NVIDIA reste à valider sur un GPU RTX.
 - Feature **`quickPackLoad`** — index trié des entrées ZIP par pack (`FilePackResources.listResources` / `getNamespaces` réécrits via un mixin dans `net.minecraft.server.packs`) : recherche par préfixe en O(log n + k) au lieu de scanner toutes les entrées, cache faible par `ZipFile` ; désactivé si le mod `quick-pack` est présent.
 - **Keybind + écran de réglages** (`key.xaloptimizer.menu`, catégorie « XalOptimizer » dans Contrôles, non lié par défaut) : ouvre un écran vanilla listant chaque feature avec un bouton ON/OFF qui met à jour la config et active/désactive la feature à chaud. Touche ajoutée à `Options.keyMappings` via un mixin sur `Options.processOptions` (chargement/sauvegarde vanilla), écran géré par `Minecraft.setScreen`/`screen` (≤ 26.1) ou `Minecraft.gui.setScreen`/`screen()` (≥ 26.2).
 - **Commande client `/xaloptimizer`** (interceptée dans `ClientPacketListener.sendCommand`, jamais envoyée au serveur) : `list`, `open`, `toggle <feature>`, `on <feature>`, `off <feature>` ; retour dans le chat via `displayClientMessage` (1.21.11) ou `sendSystemMessage` (26.1+).
@@ -28,7 +29,7 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 | 0 | Socle, config, safety, metrics, `dynamicFps`, résolveur de compatibilité (`CompatResolver` + règles) — fait |
 | 1 | `f3Cache` (1.21.11–26.4, fait), `textWidthCache` (fait), `quickPackLoad` (fait), keybind + écran de réglages (fait), commande `/xaloptimizer` (fait), puis `guiItemCache` |
 | 1.5 | NeoForge, particules, cache HUD |
-| 2 | Latence Vulkan : Anti-Lag 2 (26.2–26.4, fait) ; Reflex (`VK_NV_low_latency2`) et XalVulkan à faire |
+| 2 | Latence Vulkan : Anti-Lag 2 (26.2–26.4, validé RX 9070 XT) + Reflex (`VK_NV_low_latency2`, implémenté 26.2+, à valider sur NVIDIA) ; XalVulkan à faire |
 | 3 | Upscaling (FSR 3.1 → FSR 4.1.2 Redstone → DLSS 4.5) |
 
 ## Validation en jeu
@@ -44,6 +45,7 @@ Vérifié via `./gradlew :26.4-fabric:runClient` et `./gradlew :1.21.11-fabric:r
 - Keybind + écran : démarrage validé sur 26.4 et 1.21.11 sans erreur (mixin `Options.processOptions` appliqué, catégorie `xaloptimizer:main` et `key.xaloptimizer.menu` enregistrés) ; l'ouverture de l'écran via la touche liée dans Contrôles reste à vérifier manuellement en jeu (non automatisable ici).
 - Commande `/xaloptimizer` : logique couverte par 5 tests unitaires (`XalCommandTest`) ; le mixin `ClientPacketListener.sendCommand` ne s'applique qu'à la connexion à un monde/serveur — à vérifier en jeu (non exercé au menu principal).
 - `dynamicFps` batterie : `PowerStatus` (FFM Java 25, `GetSystemPowerStatus`) exécuté à chaque tick sur 26.4 sans erreur ni crash (machine de test sur secteur → pas de plafond appliqué) ; sur 1.21.11 le stub compile (Java 21).
+- NVIDIA Reflex (26.4, RX 9070 XT) : `reflex` figure dans les features actives et le device/swapchain sont patchés sans erreur ; le GPU ne supportant pas `VK_NV_low_latency2`, le mod journalise `NVIDIA Reflex: VK_NV_low_latency2 not supported on this device, skipping` et laisse passer la création de swapchain normalement (aucun crash). Le chemin NVIDIA complet (sleep mode + marqueurs) reste à valider sur un GPU RTX.
 
 ## Publier une release
 

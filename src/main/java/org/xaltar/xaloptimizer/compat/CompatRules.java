@@ -36,6 +36,9 @@ public final class CompatRules {
                         "polydium",
                         "Polydium provides overlapping optimisations and its own Vulkan backend"),
                 ConflictRule.disableFeature(
-                        "polyreflex", "PolyReflex already provides Reflex / Anti-Lag 2", "antilag2"));
+                        "polyreflex",
+                        "PolyReflex already provides Reflex / Anti-Lag 2",
+                        "antilag2",
+                        "reflex"));
     }
 }

@@ -61,5 +61,6 @@ class CompatRulesTest {
         assertTrue(decision.warnings().stream().anyMatch(warning -> warning.contains("Polydium")));
         assertTrue(decision.warnings().stream().anyMatch(warning -> warning.contains("PolyReflex")));
         assertTrue(decision.disabledFeatures().contains("antilag2"));
+        assertTrue(decision.disabledFeatures().contains("reflex"));
     }
 }

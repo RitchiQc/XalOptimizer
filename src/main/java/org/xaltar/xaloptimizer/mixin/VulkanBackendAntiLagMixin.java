@@ -11,7 +11,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.xaltar.xaloptimizer.XalOptimizer;
 import org.xaltar.xaloptimizer.feature.AntiLagFeature;
+import org.xaltar.xaloptimizer.feature.ReflexFeature;
 import org.xaltar.xaloptimizer.latency.VulkanAntiLag;
+import org.xaltar.xaloptimizer.latency.VulkanReflex;
 //?}
 
 //? if >=26.3 {
@@ -39,15 +41,24 @@ abstract class VulkanBackendAntiLagMixin {
             PointerBuffer pDevice) {
         long originalPNext = createInfo.pNext();
         PointerBuffer originalExtensions = createInfo.ppEnabledExtensionNames();
-        AntiLagFeature feature = XalOptimizer.antiLag();
-        boolean patched = feature != null
-                && feature.active()
+        AntiLagFeature antiLagFeature = XalOptimizer.antiLag();
+        boolean antiLagPatched = antiLagFeature != null
+                && antiLagFeature.active()
                 && VulkanAntiLag.patch(physicalDevice, createInfo);
+        ReflexFeature reflexFeature = XalOptimizer.reflex();
+        boolean reflexPatched = reflexFeature != null
+                && reflexFeature.active()
+                && VulkanReflex.patch(physicalDevice, createInfo);
         int result = VK12.vkCreateDevice(physicalDevice, createInfo, allocator, pDevice);
-        if (result != 0 && patched) {
+        if (result != 0 && (antiLagPatched || reflexPatched)) {
             createInfo.pNext(originalPNext);
             createInfo.ppEnabledExtensionNames(originalExtensions);
-            VulkanAntiLag.release();
+            if (antiLagPatched) {
+                VulkanAntiLag.release();
+            }
+            if (reflexPatched) {
+                VulkanReflex.release();
+            }
             result = VK12.vkCreateDevice(physicalDevice, createInfo, allocator, pDevice);
         }
         return result;

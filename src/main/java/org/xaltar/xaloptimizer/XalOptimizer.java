@@ -28,6 +28,7 @@ import org.xaltar.xaloptimizer.feature.AntiLagFeature;
 import org.xaltar.xaloptimizer.feature.DynamicFpsFeature;
 import org.xaltar.xaloptimizer.feature.F3CacheFeature;
 import org.xaltar.xaloptimizer.feature.QuickPackFeature;
+import org.xaltar.xaloptimizer.feature.ReflexFeature;
 import org.xaltar.xaloptimizer.feature.TextWidthFeature;
 import org.xaltar.xaloptimizer.ui.UiKeybind;
 import org.xaltar.xaloptimizer.ui.XalOptimizerScreen;
@@ -48,6 +49,7 @@ public final class XalOptimizer implements ClientModInitializer {
     private F3CacheFeature f3Cache;
     private TextWidthFeature textWidth;
     private AntiLagFeature antiLag;
+    private ReflexFeature reflex;
     private QuickPackFeature quickPack;
 
     public static XalOptimizer get() {
@@ -93,6 +95,12 @@ public final class XalOptimizer implements ClientModInitializer {
     public static AntiLagFeature antiLag() {
         XalOptimizer current = instance;
         return current == null ? null : current.antiLag;
+    }
+
+    /** NVIDIA Reflex feature, or {@code null} when unavailable. */
+    public static ReflexFeature reflex() {
+        XalOptimizer current = instance;
+        return current == null ? null : current.reflex;
     }
 
     /** Quick pack loading feature, or {@code null} when unavailable. */
@@ -154,6 +162,8 @@ public final class XalOptimizer implements ClientModInitializer {
         //? if >=26.2 {
         antiLag = new AntiLagFeature(config, metrics);
         features.register(antiLag);
+        reflex = new ReflexFeature(config, metrics);
+        features.register(reflex);
         //?}
 
         CompatResolver resolver = new CompatResolver(CompatRules.modRules(), CompatRules.conflictRules());
@@ -187,6 +197,9 @@ public final class XalOptimizer implements ClientModInitializer {
         //? if >=26.2 {
         if (config.getBoolean("enabled") && config.getBoolean("antilag2")) {
             requested.add(AntiLagFeature.KEY);
+        }
+        if (config.getBoolean("enabled") && config.getBoolean("reflex")) {
+            requested.add(ReflexFeature.KEY);
         }
         //?}
         if (requested.removeAll(decision.disabledFeatures())) {
@@ -228,6 +241,7 @@ public final class XalOptimizer implements ClientModInitializer {
                 .defineInt("textWidthCacheSize", 4096, 256, 65536, "Maximum cached text width entries")
                 .defineBoolean("quickPackLoad", true, "Index pack ZIP entries for faster listings")
                 .defineBoolean("antilag2", true, "AMD Anti-Lag 2 on Vulkan (Minecraft 26.2+)")
+                .defineBoolean("reflex", true, "NVIDIA Reflex on Vulkan (Minecraft 26.2+)")
                 .defineInt("unfocusedFps", 30, 1, 260, "Framerate limit while the window is unfocused")
                 .defineInt("idleFps", 15, 1, 260, "Framerate limit after the idle timeout while unfocused")
                 .defineInt("idleSeconds", 300, 0, 7200, "Seconds before idle throttling (0 disables it)")
