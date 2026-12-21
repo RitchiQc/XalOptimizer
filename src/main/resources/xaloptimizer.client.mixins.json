@@ -4,7 +4,8 @@
   "compatibilityLevel": "${mixin_compat}",
   "client": [
     "MinecraftMixin",
-    "FontMixin"
+    "FontMixin",
+    "OptionsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -29,6 +29,8 @@ import org.xaltar.xaloptimizer.feature.DynamicFpsFeature;
 import org.xaltar.xaloptimizer.feature.F3CacheFeature;
 import org.xaltar.xaloptimizer.feature.QuickPackFeature;
 import org.xaltar.xaloptimizer.feature.TextWidthFeature;
+import org.xaltar.xaloptimizer.ui.UiKeybind;
+import org.xaltar.xaloptimizer.ui.XalOptimizerScreen;
 
 /** Client entrypoint: configuration, safety guard, metrics and features. */
 public final class XalOptimizer implements ClientModInitializer {
@@ -55,6 +57,14 @@ public final class XalOptimizer implements ClientModInitializer {
     public static XalConfig config() {
         XalOptimizer current = instance;
         return current == null ? null : current.config;
+    }
+
+    /** Persists the configuration file immediately. */
+    public static void saveConfigNow() {
+        XalOptimizer current = instance;
+        if (current != null && current.config != null) {
+            current.saveConfig();
+        }
     }
 
     public static FeatureRegistry features() {
@@ -102,8 +112,16 @@ public final class XalOptimizer implements ClientModInitializer {
     /** Called at the end of every client tick by the mixin. */
     public static void onClientTick(Minecraft client) {
         XalOptimizer current = instance;
-        if (current != null && current.dynamicFps != null) {
+        if (current == null) {
+            return;
+        }
+        if (current.dynamicFps != null) {
             current.dynamicFps.onClientTick(client);
+        }
+        if (client != null
+                && UiKeybind.MENU.consumeClick()
+                && XalOptimizerScreen.currentScreen(client) == null) {
+            XalOptimizerScreen.open(client);
         }
     }
 
