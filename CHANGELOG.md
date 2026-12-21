@@ -9,7 +9,7 @@ Première version publique (Phase 0 + Phase 1 + début Phase 2).
 - Configuration JSON typée avec profils, via `XalConfig`.
 - `SafetyGuard` : sentinelle anti-crash avec auto-désactivation de la dernière feature armée.
 - `MetricsRegistry` local par feature, journalisation via SLF4J.
-- Première feature : `dynamicFps` (limite de FPS réduite quand la fenêtre est sans focus, puis après un délai d'inactivité).
+- Première feature : `dynamicFps` (limite de FPS réduite quand la fenêtre est sans focus, puis après un délai d'inactivité ; plafond `batteryFps` sur batterie via FFM Java 25 sur 26.1+).
 - Feature `f3Cache` (Minecraft 1.21.11 à 26.4) : met en cache les lignes de l'écran F3 (`f3CacheMs`, 250 ms par défaut) et saute le calcul des entrées debug pendant l'intervalle. 1.21.11–26.3 : cache des listes de lignes (`F3LineCache`) ; 26.4 : enregistrement/rejeu des sorties de chaque entrée (`F3EntryCache`).
 - Feature `textWidthCache` : cache LRU des mesures `Font.width(String)` (`textWidthCacheSize`, 4096 entrées par défaut), invalidé au rechargement des ressources et au changement d'options de police.
 - Feature `quickPackLoad` : index trié des entrées ZIP par pack (`FilePackResources.listResources` / `getNamespaces`), recherche par préfixe en O(log n + k), cache faible par `ZipFile` ; désactivé si le mod `quick-pack` est installé.

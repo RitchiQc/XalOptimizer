@@ -231,6 +231,7 @@ public final class XalOptimizer implements ClientModInitializer {
                 .defineInt("unfocusedFps", 30, 1, 260, "Framerate limit while the window is unfocused")
                 .defineInt("idleFps", 15, 1, 260, "Framerate limit after the idle timeout while unfocused")
                 .defineInt("idleSeconds", 300, 0, 7200, "Seconds before idle throttling (0 disables it)")
+                .defineInt("batteryFps", 30, 0, 260, "Framerate cap on battery power (0 disables it)")
                 .defineProfile("performance", Map.of("unfocusedFps", 15, "idleFps", 10, "idleSeconds", 120))
                 .defineProfile("battery", Map.of("unfocusedFps", 15, "idleFps", 10, "idleSeconds", 60));
     }

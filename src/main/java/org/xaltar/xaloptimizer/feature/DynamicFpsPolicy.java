@@ -2,8 +2,8 @@ package org.xaltar.xaloptimizer.feature;
 
 /** Pure decision logic for the dynamic framerate feature, without any Minecraft types. */
 public final class DynamicFpsPolicy {
-    /** User settings for the feature. */
-    public record Settings(int unfocusedFps, int idleFps, int idleSeconds) {
+    /** User settings for the feature. {@code batteryFps} of 0 disables battery throttling. */
+    public record Settings(int unfocusedFps, int idleFps, int idleSeconds, int batteryFps) {
         public Settings {
             if (unfocusedFps < 1) {
                 throw new IllegalArgumentException("unfocusedFps must be at least 1");
@@ -13,6 +13,9 @@ public final class DynamicFpsPolicy {
             }
             if (idleSeconds < 0) {
                 throw new IllegalArgumentException("idleSeconds must not be negative");
+            }
+            if (batteryFps < 0) {
+                throw new IllegalArgumentException("batteryFps must not be negative");
             }
         }
     }
@@ -33,12 +36,16 @@ public final class DynamicFpsPolicy {
     /**
      * Returns the framerate limit to apply for the current state.
      *
-     * <p>While focused the user limit is kept and the idle timer resets. While unfocused, the
-     * unfocused limit applies until the idle timeout elapses, then the idle limit applies.</p>
+     * <p>While focused the user limit is kept (capped by {@code batteryFps} when running on a
+     * battery) and the idle timer resets. While unfocused, the unfocused limit applies until the
+     * idle timeout elapses, then the idle limit applies.</p>
      */
-    public int desiredLimit(boolean windowFocused, int userLimit, long nowNanos) {
+    public int desiredLimit(boolean windowFocused, int userLimit, boolean onBattery, long nowNanos) {
         if (windowFocused) {
             lastFocusedNanos = nowNanos;
+            if (onBattery && settings.batteryFps() > 0) {
+                return Math.min(userLimit, settings.batteryFps());
+            }
             return userLimit;
         }
         if (settings.idleSeconds() > 0

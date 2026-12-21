@@ -4,14 +4,16 @@ import net.minecraft.client.Minecraft;
 import org.xaltar.xallib.config.XalConfig;
 import org.xaltar.xallib.feature.Feature;
 import org.xaltar.xallib.metrics.MetricsRegistry;
+import org.xaltar.xaloptimizer.power.PowerStatus;
 
 /**
- * Lowers the framerate limit while the game window is unfocused, then again after an idle timeout.
- * The user's original limit is restored when the game is focused again or when the feature is
- * disabled.
+ * Lowers the framerate limit while the game window is unfocused, then again after an idle timeout,
+ * and caps it to {@code batteryFps} when running on battery power. The user's original limit is
+ * restored when the game is focused again or when the feature is disabled.
  */
 public final class DynamicFpsFeature implements Feature {
     public static final String KEY = "dynamicFps";
+    private static final long POWER_CHECK_INTERVAL_NANOS = 5_000_000_000L;
 
     private final XalConfig config;
     private final MetricsRegistry metrics;
@@ -19,6 +21,9 @@ public final class DynamicFpsFeature implements Feature {
     private boolean active;
     private int userLimit = -1;
     private int appliedLimit = -1;
+    private boolean powerInitialized;
+    private boolean onBattery;
+    private long lastPowerCheckNanos;
 
     public DynamicFpsFeature(XalConfig config, MetricsRegistry metrics) {
         this.config = config;
@@ -61,11 +66,17 @@ public final class DynamicFpsFeature implements Feature {
                     new DynamicFpsPolicy.Settings(
                             config.getInt("unfocusedFps"),
                             config.getInt("idleFps"),
-                            config.getInt("idleSeconds")),
+                            config.getInt("idleSeconds"),
+                            config.getInt("batteryFps")),
                     now);
             metrics.recordCall(KEY);
         }
-        int desired = policy.desiredLimit(client.isWindowActive(), userLimit, now);
+        if (!powerInitialized || now - lastPowerCheckNanos >= POWER_CHECK_INTERVAL_NANOS) {
+            powerInitialized = true;
+            lastPowerCheckNanos = now;
+            onBattery = PowerStatus.isOnBattery();
+        }
+        int desired = policy.desiredLimit(client.isWindowActive(), userLimit, onBattery, now);
         if (desired != appliedLimit) {
             client.getFramerateLimitTracker().setFramerateLimit(desired);
             appliedLimit = desired;
@@ -88,5 +99,8 @@ public final class DynamicFpsFeature implements Feature {
         policy = null;
         userLimit = -1;
         appliedLimit = -1;
+        powerInitialized = false;
+        onBattery = false;
+        lastPowerCheckNanos = 0L;
     }
 }
