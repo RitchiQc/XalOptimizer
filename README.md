@@ -27,6 +27,14 @@ Il s'appuie sur la bibliothèque maison [XalLib](https://github.com/RitchiQc/Xal
 | 2 | Latence Vulkan 26.2+ (Reflex / Anti-Lag 2) et via XalVulkan |
 | 3 | Upscaling (FSR 3.1 → FSR 4.1.2 Redstone → DLSS 4.5) |
 
+## Validation en jeu
+
+Vérifié via `./gradlew :26.4-fabric:runClient` et `./gradlew :1.21.11-fabric:runClient` :
+
+- 26.4 (Vulkan natif, AMD RX 9070 XT) : `XalOptimizer 0.1.0+26.4 ready, enabled features: [dynamicFps, textWidthCache, f3Cache]` — aucune erreur de mixin.
+- 1.21.11 (OpenGL) : `XalOptimizer 0.1.0+1.21.11 ready, enabled features: [f3Cache, textWidthCache, dynamicFps]` — compat : « OpenGL selected: Vulkan requires Minecraft 26.2 or XalVulkan ».
+- Récupération après crash : après un arrêt forcé du client 26.4, le lancement suivant journalise `Previous session ended unexpectedly; auto-disabled feature 'textWidthCache'`, repasse `textWidthCache` à `false` dans la config et n'active que `[dynamicFps, f3Cache]`.
+
 ## Construire
 
 Prérequis : JDK 25 (Gradle tourne sur Java 25, les cibles 1.21.11 compilent en `--release 21`), et XalLib publié en local ou résolu par JitPack.

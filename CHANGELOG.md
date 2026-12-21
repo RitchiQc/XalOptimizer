@@ -14,3 +14,4 @@ Première version (Phase 0).
 - Feature `textWidthCache` : cache LRU des mesures `Font.width(String)` (`textWidthCacheSize`, 4096 entrées par défaut), invalidé au rechargement des ressources et au changement d'options de police.
 - Intégration du résolveur de compatibilité : classification Sodium/Iris/Voxy/Distant Horizons, désactivation de `dynamicFps` si le mod Dynamic FPS est présent, avertissements pour Polydium et PolyReflex.
 - Auto-désactivation anti-crash généralisée à toutes les features (clé de config repassée à `false`).
+- Validation en jeu (`runClient`) sur 26.4 (Vulkan) et 1.21.11 (OpenGL) : features chargées, aucune erreur de mixin, récupération après crash vérifiée (`Previous session ended unexpectedly; auto-disabled feature 'textWidthCache'`).
