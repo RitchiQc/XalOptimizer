@@ -1,0 +1,81 @@
+import dev.kikugie.loomx.LoomCompatProjectExtension
+import dev.kikugie.stonecutter.build.StonecutterBuildExtension
+
+plugins {
+    java
+    id("dev.kikugie.loom-back-compat")
+}
+
+val stonecutter = extensions.getByName("stonecutter") as StonecutterBuildExtension
+val (versionTag, loaderTag) = stonecutter.current.project.split("-", limit = 2)
+stonecutter.properties.tags(versionTag, loaderTag)
+
+val mcVersion: String = stonecutter.current.version
+val legacy: Boolean = stonecutter.current.parsed < "26.1"
+val loomx = extensions.getByType(LoomCompatProjectExtension::class.java)
+
+val modId: String = property("mod.id") as String
+val modName: String = property("mod.name") as String
+val modVersion: String = property("mod.version") as String
+val modGroup: String = property("mod.group") as String
+val modMcCompat: String = property("mod.mc_compat") as String
+val fabricLoaderVersion: String = property("deps.fabric_loader") as String
+val xallibVersion: String = property("deps.xallib") as String
+val javaVersion: Int = (property("deps.java") as String).toInt()
+
+group = modGroup
+version = "$modVersion+$mcVersion"
+
+base {
+    archivesName.set(modId)
+}
+
+repositories {
+    mavenLocal()
+    maven("https://jitpack.io")
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
+    withSourcesJar()
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(javaVersion)
+    options.encoding = "UTF-8"
+}
+
+dependencies {
+    add("minecraft", "com.mojang:minecraft:$mcVersion")
+    loomx.applyMojangMappings()
+    add("modImplementation", "net.fabricmc:fabric-loader:$fabricLoaderVersion")
+    add("implementation", "org.xaltar:xallib:$xallibVersion")
+    add("include", "org.xaltar:xallib:$xallibVersion")
+    add("testImplementation", "org.junit.jupiter:junit-jupiter:5.11.4")
+    add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
+}
+
+tasks.processResources {
+    val props = mapOf(
+        "id" to modId,
+        "name" to modName,
+        "version" to "$modVersion+$mcVersion",
+        "mc_compat" to modMcCompat,
+        "java" to javaVersion.toString(),
+        "mixin_compat" to if (legacy) "JAVA_21" else "JAVA_25",
+    )
+    inputs.properties(props)
+    filesMatching("fabric.mod.json") { expand(props) }
+    filesMatching("*.mixins.json") { expand(props) }
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.jar {
+    from(rootProject.file("LICENSE.md"))
+    from(rootProject.file("NOTICE"))
+}

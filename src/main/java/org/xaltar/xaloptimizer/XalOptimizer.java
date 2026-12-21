@@ -1,0 +1,172 @@
+package org.xaltar.xaloptimizer;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.xaltar.xallib.config.XalConfig;
+import org.xaltar.xallib.feature.FeatureRegistry;
+import org.xaltar.xallib.log.LogLevel;
+import org.xaltar.xallib.log.LogRecord;
+import org.xaltar.xallib.log.XalLog;
+import org.xaltar.xallib.metrics.MetricsRegistry;
+import org.xaltar.xallib.safety.SafetyGuard;
+import org.xaltar.xallib.safety.SafetyResult;
+import org.xaltar.xaloptimizer.feature.DynamicFpsFeature;
+
+/** Client entrypoint: configuration, safety guard, metrics and features. */
+public final class XalOptimizer implements ClientModInitializer {
+    public static final String MOD_ID = "xaloptimizer";
+    private static final Logger SLF4J = LoggerFactory.getLogger("XalOptimizer");
+    private static final XalLog LOG = XalLog.forTag("XalOptimizer");
+
+    private static volatile XalOptimizer instance;
+
+    private XalConfig config;
+    private FeatureRegistry features;
+    private MetricsRegistry metrics;
+    private SafetyGuard safety;
+    private DynamicFpsFeature dynamicFps;
+
+    public static XalOptimizer get() {
+        return instance;
+    }
+
+    public static XalConfig config() {
+        XalOptimizer current = instance;
+        return current == null ? null : current.config;
+    }
+
+    public static FeatureRegistry features() {
+        XalOptimizer current = instance;
+        return current == null ? null : current.features;
+    }
+
+    public static MetricsRegistry metrics() {
+        XalOptimizer current = instance;
+        return current == null ? null : current.metrics;
+    }
+
+    /** Called at the end of every client tick by the mixin. */
+    public static void onClientTick(Minecraft client) {
+        XalOptimizer current = instance;
+        if (current != null && current.dynamicFps != null) {
+            current.dynamicFps.onClientTick(client);
+        }
+    }
+
+    @Override
+    public void onInitializeClient() {
+        instance = this;
+        XalLog.setMinLevel(LogLevel.INFO);
+        XalLog.addSink(XalOptimizer::forwardLog);
+
+        Path configDir = FabricLoader.getInstance().getConfigDir();
+        config = createConfig(configDir.resolve(MOD_ID + ".json"));
+        for (String warning : config.load()) {
+            LOG.warn("Config: " + warning);
+        }
+        if (Files.notExists(config.file())) {
+            saveConfig();
+        }
+
+        metrics = new MetricsRegistry();
+        features = new FeatureRegistry();
+        safety = new SafetyGuard(configDir.resolve("xal-safety.json"));
+        dynamicFps = new DynamicFpsFeature(config, metrics);
+        features.register(dynamicFps);
+
+        List<String> requested = new ArrayList<>();
+        if (config.getBoolean("enabled") && config.getBoolean("dynamicFps")) {
+            requested.add(DynamicFpsFeature.KEY);
+        }
+
+        SafetyResult result = safety.beginSession(requested);
+        if (result.previousCrash()) {
+            String culprit = result.autoDisabledFeature();
+            LOG.warn("Previous session ended unexpectedly"
+                    + (culprit == null ? "" : "; auto-disabled feature '" + culprit + "'"));
+            if (DynamicFpsFeature.KEY.equals(culprit)) {
+                requested.remove(DynamicFpsFeature.KEY);
+                config.set("dynamicFps", false);
+                saveConfig();
+            }
+        }
+        if (result.safeMode()) {
+            LOG.warn("Safe mode is enabled: every feature is disabled");
+            requested.clear();
+        }
+        for (String warning : features.start(requested)) {
+            LOG.warn(warning);
+        }
+
+        Runtime.getRuntime().addShutdownHook(new Thread(this::onShutdown, "XalOptimizer-shutdown"));
+        LOG.info("XalOptimizer " + version() + " ready, enabled features: " + features.enabledKeys());
+    }
+
+    private XalConfig createConfig(Path file) {
+        return new XalConfig(file, 1)
+                .defineBoolean("enabled", true, "Master switch for every XalOptimizer feature")
+                .defineBoolean("dynamicFps", true, "Lower the framerate limit while the window is unfocused")
+                .defineInt("unfocusedFps", 30, 1, 260, "Framerate limit while the window is unfocused")
+                .defineInt("idleFps", 15, 1, 260, "Framerate limit after the idle timeout while unfocused")
+                .defineInt("idleSeconds", 300, 0, 7200, "Seconds before idle throttling (0 disables it)")
+                .defineProfile("performance", Map.of("unfocusedFps", 15, "idleFps", 10, "idleSeconds", 120))
+                .defineProfile("battery", Map.of("unfocusedFps", 15, "idleFps", 10, "idleSeconds", 60));
+    }
+
+    private void onShutdown() {
+        try {
+            if (features != null) {
+                features.stopAll();
+            }
+        } finally {
+            if (safety != null) {
+                safety.endSessionClean();
+            }
+        }
+    }
+
+    private void saveConfig() {
+        try {
+            config.save();
+        } catch (IOException error) {
+            LOG.warn("Unable to save config: " + error.getMessage(), error);
+        }
+    }
+
+    private static String version() {
+        return FabricLoader.getInstance()
+                .getModContainer(MOD_ID)
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("dev");
+    }
+
+    private static void forwardLog(LogRecord record) {
+        switch (record.level()) {
+            case ERROR -> {
+                if (record.error() == null) {
+                    SLF4J.error(record.format());
+                } else {
+                    SLF4J.error(record.format(), record.error());
+                }
+            }
+            case WARN -> {
+                if (record.error() == null) {
+                    SLF4J.warn(record.format());
+                } else {
+                    SLF4J.warn(record.format(), record.error());
+                }
+            }
+            case INFO -> SLF4J.info(record.format());
+            default -> SLF4J.debug(record.format());
+        }
+    }
+}
