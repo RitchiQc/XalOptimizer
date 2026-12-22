@@ -34,6 +34,7 @@
       "config": "xaloptimizer.latency.mixins.json",
       "environment": "client"
     },
+    ${familyMixinConfigs},
     {
       "config": "xaloptimizer.pack.mixins.json",
       "environment": "client"

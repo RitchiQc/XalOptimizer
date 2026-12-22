@@ -73,17 +73,6 @@ dependencies {
 }
 
 tasks.processResources {
-    val props = mapOf(
-        "id" to modId,
-        "name" to modName,
-        "version" to "$modVersion+$mcVersion",
-        "mc_compat" to modMcCompat,
-        "java" to javaVersion.toString(),
-        "mixin_compat" to if (legacy) "JAVA_21" else "JAVA_25",
-    )
-    inputs.properties(props)
-    filesMatching("fabric.mod.json") { expand(props) }
-    filesMatching("*.mixins.json") { expand(props) }
     val f3ClientList = if (stonecutter.current.parsed < "26.4") {
         "[\"F3CacheMixin\", \"DebugScreenOverlayInvoker\"]"
     } else {
@@ -95,6 +84,148 @@ tasks.processResources {
         "[]"
     }
     val compatLevel = if (legacy) "JAVA_21" else "JAVA_25"
+    // Familles de mixins gatées par XalMixinGate : une famille = un dossier
+    // `mixin/<famille>` = une clé de configuration. Une famille peut être limitée à
+    // une plage de versions (certaines classes n'existent pas partout).
+    val parsedVersion = stonecutter.current.parsed
+    val familyMixins = buildMap {
+        put("entityLight", listOf("entityLight.EntityRendererLightMixin"))
+        // shouldRender gagne un partialTick en 26.3 (5 -> 6 paramètres).
+        put(
+            "entityCull",
+            if (parsedVersion < "26.3") {
+                listOf("entityCull.EntityRenderDispatcherCullMixin")
+            } else {
+                listOf("entityCull.EntityRenderDispatcherCullPartialMixin")
+            },
+        )
+        // BlockAndTintGetter (1.21.11) devient BlockAndLightGetter à partir de 26.1 :
+        // une seule famille, une classe par plage de versions.
+        put(
+            "blockLight",
+            if (parsedVersion < "26.1") {
+                listOf("blockLight.BlockAndTintGetterBrightnessMixin")
+            } else {
+                listOf("blockLight.BlockAndLightGetterBrightnessMixin")
+            },
+        )
+        put("textSplitter", listOf("textSplitter.StringSplitterWidthMixin"))
+        // GuiGraphics (1.21.11) devient GuiGraphicsExtractor a partir de 26.1.
+        put(
+            "preparedText",
+            if (parsedVersion < "26.1") {
+                listOf("preparedText.FontPreparedTextMixin", "preparedText.GuiGraphicsTextMixin")
+            } else {
+                listOf("preparedText.FontPreparedTextMixin", "preparedText.GuiGraphicsExtractorTextMixin")
+            },
+        )
+        put("bidiFastPath", listOf("bidiFastPath.FormattedBidiReorderMixin"))
+        put("mapColor", listOf("mapColor.MapColorPackedMixin"))
+        put("translationTemplate", listOf("translationTemplate.TranslatableContentsDecomposeMixin"))
+        put("blockEntities", listOf("blockEntities.BlockEntityRendererCullMixin"))
+        // QuadParticleRenderState : client.renderer.state (1.21.11) puis .state.level (26.1+).
+        put("particleRotation",
+            if (parsedVersion < "26.1") {
+                listOf("particleRotation.SingleQuadParticleRotationMixin")
+            } else {
+                listOf("particleRotation.SingleQuadParticleRotation261Mixin")
+            },
+        )
+        put("playerName", listOf("playerName.PlayerNameMixin"))
+        put("models", listOf("models.ModelPartMixin", "models.ModelPartCubeMixin"))
+        put("chunks", listOf("chunks.VisGraphScratchMixin"))
+        put("startup", listOf("startup.LanguageLoadMixin"))
+        // collideBoundingBox : surcharge Entity (1.21.11-26.1) puis CollisionContext (26.2+).
+        put(
+            "particleCollision",
+            if (parsedVersion < "26.2") {
+                listOf("particleCollision.ParticleMoveMixin")
+            } else {
+                listOf("particleCollision.ParticleMove262Mixin")
+            },
+        )
+        // AbstractDebugChart : drawChart/drawDimensions (1.21.11), extractRenderState a
+        // 3 params (26.1-26.2) puis 4 params (26.3+) avec GuiGraphicsExtractor.
+        put(
+            "debugChart",
+            when {
+                parsedVersion < "26.1" -> listOf("debugChart.AbstractDebugChartMergeMixin")
+                parsedVersion < "26.3" -> listOf("debugChart.AbstractDebugChartMerge261Mixin")
+                else -> listOf("debugChart.AbstractDebugChartMerge263Mixin")
+            },
+        )
+        // belowNameDisplay : AbstractClientPlayer (1.21.11) puis Entity (26.1+).
+        put(
+            "avatarScore",
+            if (parsedVersion < "26.1") {
+                listOf("avatarScore.AbstractClientPlayerScoreMixin")
+            } else {
+                listOf("avatarScore.EntityScoreMixin")
+            },
+        )
+        put("yieldSkip", listOf("yieldSkip.BlockableEventLoopYieldMixin"))
+        // GuiGraphics (1.21.11) devient GuiGraphicsExtractor à partir de 26.1.
+        put(
+            "guiItems",
+            if (parsedVersion < "26.1") {
+                listOf("guiItems.GuiGraphicsItemCountMixin", "guiItems.GuiGraphicsItemCooldownMixin")
+            } else {
+                listOf(
+                    "guiItems.GuiGraphicsExtractorItemCountMixin",
+                    "guiItems.GuiGraphicsExtractorItemCooldownMixin",
+                )
+            },
+        )
+        put("particleLight", listOf("particleLight.ParticleLightMixin"))
+        put(
+            "particles",
+            listOf(
+                "particles.ParticleEngineExtractMixin",
+                "particles.ParticleEngineTickMixin",
+                "particles.ParticleEngineCapMixin",
+            ) + if (parsedVersion < "26.2") {
+                // ParticleGroup.add est void jusqu'a 26.1, boolean a partir de 26.2.
+                listOf("particles.ParticleGroupCapMixin")
+            } else {
+                listOf("particles.ParticleGroupCapReturnMixin")
+            },
+        )
+        // Les familles spécifiques à une plage de versions s'ajoutent ici avec un
+        // `if (parsedVersion < "26.1") { ... }` (ex. BlockAndTintGetter, renommé
+        // BlockAndLightGetter en 26.1).
+    }
+    val familyJsons = familyMixins.mapValues { (_, mixins) ->
+        val list = mixins.joinToString(", ") { "\"$it\"" }
+        "{\n" +
+            "  \"required\": true,\n" +
+            "  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n" +
+            "  \"plugin\": \"org.xaltar.xaloptimizer.mixin.XalMixinGate\",\n" +
+            "  \"compatibilityLevel\": \"$compatLevel\",\n" +
+            "  \"client\": [$list],\n" +
+            "  \"injectors\": {\n" +
+            "    \"defaultRequire\": 1\n" +
+            "  }\n" +
+            "}\n"
+    }
+    inputs.property("familyJsons", familyJsons)
+    // Entrées « mixins » de fabric.mod.json pour les familles présentes sur cette
+    // version (une famille limitée à une plage de versions disparaît des autres).
+    val familyMixinConfigs = familyJsons.keys.joinToString(",\n    ") {
+        "{\n      \"config\": \"xaloptimizer.$it.mixins.json\",\n      \"environment\": \"client\"\n    }"
+    }
+    inputs.property("familyMixinConfigs", familyMixinConfigs)
+    val props = mapOf(
+        "id" to modId,
+        "name" to modName,
+        "version" to "$modVersion+$mcVersion",
+        "mc_compat" to modMcCompat,
+        "java" to javaVersion.toString(),
+        "mixin_compat" to compatLevel,
+        "familyMixinConfigs" to familyMixinConfigs,
+    )
+    inputs.properties(props)
+    filesMatching("fabric.mod.json") { expand(props) }
+    filesMatching("*.mixins.json") { expand(props) }
     val f3MixinsJson = "{\n" +
         "  \"required\": true,\n" +
         "  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n" +
@@ -119,6 +250,9 @@ tasks.processResources {
         val outDir = destinationDirectory.get().asFile
         outDir.resolve("xaloptimizer.f3.mixins.json").writeText(f3MixinsJson)
         outDir.resolve("xaloptimizer.latency.mixins.json").writeText(latencyMixinsJson)
+        familyJsons.forEach { (family, json) ->
+            outDir.resolve("xaloptimizer.$family.mixins.json").writeText(json)
+        }
     }
 }
 

@@ -20,11 +20,14 @@ abstract class MinecraftMixin {
     @Inject(method = "reloadResourcePacks()Ljava/util/concurrent/CompletableFuture;", at = @At("HEAD"))
     private void xaloptimizer$invalidateOnReload(CallbackInfoReturnable<CompletableFuture<Void>> info) {
         XalOptimizer.invalidateTextWidthCache();
+        XalOptimizer.invalidatePreparedTextCache();
+        XalOptimizer.invalidateTranslationTemplateCache();
     }
 
     @Inject(method = "updateFontOptions", at = @At("HEAD"))
     private void xaloptimizer$invalidateOnFontOptions(CallbackInfo info) {
         XalOptimizer.invalidateTextWidthCache();
+        XalOptimizer.invalidatePreparedTextCache();
     }
 }
 

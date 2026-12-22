@@ -52,6 +52,22 @@ class CompatRulesTest {
     }
 
     @Test
+    void xalVulkanKeepsVulkanWithSodiumAndIris() {
+        CompatDecision decision = resolver().resolve(
+                GraphicsMode.AUTO,
+                "1.21.11",
+                true,
+                List.of(
+                        new InstalledMod("xalvulkan", "0.11.1+1.21.11"),
+                        new InstalledMod("sodium", "0.8.15+mc1.21.11"),
+                        new InstalledMod("iris", "1.10.8+mc1.21.11")));
+        assertTrue(decision.isVulkan());
+        assertTrue(decision.classifiedMods().stream()
+                .anyMatch(mod -> mod.modClass() == ModClass.VULKAN_READY
+                        && mod.displayName().equals("XalVulkan")));
+    }
+
+    @Test
     void warnsAboutCompetingOptimisationMods() {
         CompatDecision decision = resolver().resolve(
                 GraphicsMode.AUTO,

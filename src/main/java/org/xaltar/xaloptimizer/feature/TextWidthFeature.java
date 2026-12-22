@@ -12,6 +12,7 @@ public final class TextWidthFeature implements Feature {
     private final MetricsRegistry metrics;
     private volatile boolean active;
     private volatile TextWidthCache cache;
+    private volatile IdentityIntCache sequenceCache;
 
     public TextWidthFeature(XalConfig config, MetricsRegistry metrics) {
         this.config = config;
@@ -30,7 +31,9 @@ public final class TextWidthFeature implements Feature {
 
     @Override
     public void enable() {
-        cache = new TextWidthCache(config.getInt("textWidthCacheSize"));
+        int size = config.getInt("textWidthCacheSize");
+        cache = new TextWidthCache(size);
+        sequenceCache = new IdentityIntCache(size);
         active = true;
     }
 
@@ -39,6 +42,7 @@ public final class TextWidthFeature implements Feature {
         active = false;
         invalidate();
         cache = null;
+        sequenceCache = null;
     }
 
     public boolean active() {
@@ -49,6 +53,10 @@ public final class TextWidthFeature implements Feature {
         return cache;
     }
 
+    public IdentityIntCache sequenceCache() {
+        return sequenceCache;
+    }
+
     public void recordHit() {
         metrics.recordCall(KEY);
     }
@@ -57,6 +65,10 @@ public final class TextWidthFeature implements Feature {
         TextWidthCache current = cache;
         if (current != null) {
             current.invalidate();
+        }
+        IdentityIntCache sequences = sequenceCache;
+        if (sequences != null) {
+            sequences.clear();
         }
     }
 }
