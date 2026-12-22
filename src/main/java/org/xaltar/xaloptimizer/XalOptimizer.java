@@ -9,6 +9,7 @@ import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xaltar.xallib.compat.CompatDecision;
@@ -40,6 +41,7 @@ public final class XalOptimizer implements ClientModInitializer {
     private static final XalLog LOG = XalLog.forTag("XalOptimizer");
 
     private static volatile XalOptimizer instance;
+    private static volatile boolean autoScreenOpened;
 
     private XalConfig config;
     private FeatureRegistry features;
@@ -130,6 +132,21 @@ public final class XalOptimizer implements ClientModInitializer {
                 && UiKeybind.MENU.consumeClick()
                 && XalOptimizerScreen.currentScreen(client) == null) {
             XalOptimizerScreen.open(client);
+        }
+        if (client != null && !autoScreenOpened) {
+            String openMode = System.getProperty("xaloptimizer.openScreen",
+                    System.getenv("XALOPTIMIZER_OPEN_SCREEN"));
+            if (openMode != null && !openMode.isBlank() && !"false".equalsIgnoreCase(openMode)
+                    && XalOptimizerScreen.currentScreen(client) instanceof TitleScreen) {
+                autoScreenOpened = true;
+                if ("video".equalsIgnoreCase(openMode)) {
+                    XalOptimizerScreen.openVideo(client);
+                    LOG.info("Options Vidéo ouvertes automatiquement (XALOPTIMIZER_OPEN_SCREEN=video)");
+                } else {
+                    XalOptimizerScreen.open(client);
+                    LOG.info("Écran de réglage ouvert automatiquement (XALOPTIMIZER_OPEN_SCREEN)");
+                }
+            }
         }
     }
 

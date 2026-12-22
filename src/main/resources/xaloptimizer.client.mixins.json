@@ -6,7 +6,9 @@
     "MinecraftMixin",
     "FontMixin",
     "OptionsMixin",
-    "ClientCommandMixin"
+    "ClientCommandMixin",
+    "OptionsSubScreenAccessor",
+    "VideoSettingsScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

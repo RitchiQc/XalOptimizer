@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- **Écran de réglage style options vanilla** : `XalOptimizerScreen` étend désormais `OptionsSubScreen` (titre, sections, liste défilante, bouton Done, retour à l'écran parent) avec des `CycleButton` : **Optimisation** (`enabled`, `dynamicFps`, `f3Cache`, `textWidthCache`, `quickPackLoad`), **Limitation de FPS** (`unfocusedFps`, `idleFps`, `idleSeconds`, `batteryFps`), **Latence (Vulkan)** (`antilag2`, `reflex` — 26.2+ seulement), **Diagnostic** (ligne d'état réelle « N / M fonctionnalités actives » + échecs, bouton Réinitialiser). Chaque changement met à jour la config, active/désactive la feature à chaud (`FeatureRegistry`) et est enregistré immédiatement.
+- **Nouveaux accès** : touche `key.xaloptimizer.menu` liée à **F10** par défaut (F9 est déjà pris par XalUpscaler) ; **bouton « XalOptimizer (optimisations) » en tête de l'écran Options Vidéo** (nouveau `VideoSettingsScreenMixin` + `OptionsSubScreenAccessor` ; `OptionsList.addBig(AbstractWidget)` sur 26.2+, repli `addSmall(List)` + largeur 310 sur 1.21.11/26.1) ; Mod Menu et `/xaloptimizer open` conservés.
+- **Crochets de test** : `XALOPTIMIZER_OPEN_SCREEN=true` (écran de réglage) ou `=video` (Options Vidéo) ouvrent l'écran automatiquement sur l'écran-titre.
+- `ui/FeatureLabels` (libellés et formatage des valeurs, logique pure) + tests `FeatureLabelsTest` (44 tests par cible, 220 au total).
+- Validé en jeu : 26.4 (écran complet avec sections, bouton dans Options Vidéo) et 1.21.11 (même écran, sans la section Latence, via le chemin `addSmall`).
+
 ## 0.2.0
 
 Première version publique (Phase 0 + Phase 1 + début Phase 2).
