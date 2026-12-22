@@ -1,4 +1,4 @@
-package org.xaltar.xaloptimizer.mixin.textSplitter;
+package org.xaltar.xaloptimizer.text;
 
 import net.minecraft.client.StringSplitter;
 import net.minecraft.network.chat.Style;
@@ -9,14 +9,16 @@ import net.minecraft.util.FormattedCharSink;
  * la largeur, arrête l'itération dès qu'elle dépasse la cible, mémorise le dernier
  * index accepté. Évite un {@code MutableFloat}, un {@code MutableInt} et un lambda
  * par appel.
+ *
+ * <p>Hors du package de mixins : voir {@link WidthLimitedSink}.</p>
  */
-final class TailWidthSink implements FormattedCharSink {
+public final class TailWidthSink implements FormattedCharSink {
     private StringSplitter.WidthProvider provider;
     private float target;
     private float width;
     private int index;
 
-    void reset(StringSplitter.WidthProvider provider, float target, int textLength) {
+    public void reset(StringSplitter.WidthProvider provider, float target, int textLength) {
         this.provider = provider;
         this.target = target;
         this.width = 0.0F;
@@ -33,7 +35,7 @@ final class TailWidthSink implements FormattedCharSink {
         return true;
     }
 
-    int index() {
+    public int index() {
         return index;
     }
 }

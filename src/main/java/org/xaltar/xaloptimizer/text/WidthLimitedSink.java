@@ -1,4 +1,4 @@
-package org.xaltar.xaloptimizer.mixin.textSplitter;
+package org.xaltar.xaloptimizer.text;
 
 import net.minecraft.client.StringSplitter;
 import net.minecraft.network.chat.Style;
@@ -9,13 +9,16 @@ import net.minecraft.util.FormattedCharSink;
  * (package-private, donc recopié) : mêmes règles exactement — on retire la largeur
  * du glyphe à {@code maxWidth}, on avance {@code position} si le budget reste
  * positif, sinon on arrête l'itération. Aucune allocation par appel.
+ *
+ * <p>Hors du package de mixins : une classe utilitaire référencée par un mixin ne
+ * doit jamais vivre dans {@code org.xaltar.xaloptimizer.mixin.*} (Mixin l'interdit).</p>
  */
-final class WidthLimitedSink implements FormattedCharSink {
+public final class WidthLimitedSink implements FormattedCharSink {
     private StringSplitter.WidthProvider provider;
     private float maxWidth;
     private int position;
 
-    void reset(StringSplitter.WidthProvider provider, float maxWidth) {
+    public void reset(StringSplitter.WidthProvider provider, float maxWidth) {
         this.provider = provider;
         this.maxWidth = maxWidth;
         this.position = 0;
@@ -31,7 +34,7 @@ final class WidthLimitedSink implements FormattedCharSink {
         return false;
     }
 
-    int position() {
+    public int position() {
         return position;
     }
 }

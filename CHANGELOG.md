@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+**Correctif — démarrage cassé par le mixin `textSplitter` (1.21.11 → 26.4)**
+
+- **Cause** : `stringSplitter.WidthLimitedSink` et `stringSplitter.TailWidthSink`, classes utilitaires référencées par `StringSplitterWidthMixin`, vivaient dans le package de mixins `org.xaltar.xaloptimizer.mixin.textSplitter`. Mixin interdit toute référence directe à une classe d'un package de mixins : au premier chargement de `StringSplitter` (constructeur de `Minecraft`, padding des composants de texte), Mixin levait `IllegalClassLoadError: … is in a defined mixin package org.xaltar.xaloptimizer.mixin.* … and cannot be referenced directly`, le transformateur enveloppait l'erreur en `RuntimeException: Mixin transformation of …WidthLimitedSink failed`, et le thread de rendu mourait sans crash-report (avec Ixeris, `RenderThreadStarter` → NPE dans la construction du `CrashReport` → JVM code 0, sortie totalement silencieuse).
+- **Correctif** : les deux sinks déplacés dans `org.xaltar.xaloptimizer.text` (`public final`), `StringSplitterWidthMixin` mis à jour. Aucun autre helper ne vit dans un package de mixins.
+- **`quickPackLoad`** : `XalFilePackResourcesMixin.listResources` retirait le préfixe jusqu'à `<path>/` au lieu du namespace, produisant des identifiants sans dossier (`en_us.json` au lieu de `lang/en_us.json`) ; l'identifiant est désormais calculé comme dans vanilla (`substring` depuis `addPrefix(<type>/<namespace>/)`).
+
 ## 0.24.0
 
 **Palier 3 — Démarrage : lecture des langues (famille `startup`)**

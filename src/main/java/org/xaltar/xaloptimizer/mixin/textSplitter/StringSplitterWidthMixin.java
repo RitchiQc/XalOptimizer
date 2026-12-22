@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.xaltar.xaloptimizer.text.TailWidthSink;
+import org.xaltar.xaloptimizer.text.WidthLimitedSink;
 
 /**
  * {@code StringSplitter.stringWidth(FormattedCharSequence)} alloue un

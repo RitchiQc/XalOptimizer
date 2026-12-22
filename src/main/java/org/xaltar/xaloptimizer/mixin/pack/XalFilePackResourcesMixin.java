@@ -113,12 +113,15 @@ abstract class XalFilePackResourcesMixin {
         if (zip == null) {
             return;
         }
-        String fullPrefix = addPrefix(type.getDirectory() + "/" + namespace + "/" + path + "/");
+        String base = addPrefix(type.getDirectory() + "/" + namespace + "/");
+        String fullPrefix = base + path + "/";
         for (ZipEntry entry : QuickPackIndex.forZip(zip).entriesWithPrefix(fullPrefix)) {
             if (entry.isDirectory()) {
                 continue;
             }
-            String relative = entry.getName().substring(fullPrefix.length());
+            // Vanilla retire le préfixe jusqu'au namespace : l'identifiant garde le dossier
+            // (`lang/xx_yy.json`), pas seulement le nom du fichier.
+            String relative = entry.getName().substring(base.length());
             Identifier identifier = Identifier.tryBuild(namespace, relative);
             if (identifier != null) {
                 output.accept(identifier, IoSupplier.create(zip, entry));
