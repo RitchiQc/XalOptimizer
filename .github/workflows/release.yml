@@ -80,19 +80,25 @@ jobs:
           path: jars
           merge-multiple: true
 
-      - name: Create archive and checksums
+      - name: Clean jars and compute checksums
         run: |
           cd jars
           rm -f *-sources.jar *-dev.jar
-          zip -j "../xaloptimizer-${GITHUB_REF_NAME}.zip" *.jar "../LICENSE.md" "../NOTICE"
+          sha256sum *.jar > ../SHA256SUMS
           cd ..
-          sha256sum "xaloptimizer-${GITHUB_REF_NAME}.zip" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create archive
+        run: |
+          zip -j "xaloptimizer-${GITHUB_REF_NAME}.zip" jars/*.jar LICENSE.md NOTICE
+          sha256sum "xaloptimizer-${GITHUB_REF_NAME}.zip" >> SHA256SUMS
           cat SHA256SUMS
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           files: |
+            jars/*.jar
             xaloptimizer-*.zip
             SHA256SUMS
           generate_release_notes: true
