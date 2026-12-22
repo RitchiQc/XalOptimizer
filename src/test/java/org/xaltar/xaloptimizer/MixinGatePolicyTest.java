@@ -33,7 +33,9 @@ class MixinGatePolicyTest {
 
     @Test
     void allowsEverythingWithoutFamilyOrConfig() {
-        assertTrue(MixinGatePolicy.allows(null, Map.of("enabled", false)));
+        assertTrue(MixinGatePolicy.allows(null, Map.of()));
+        assertTrue(MixinGatePolicy.allows(null, Map.of("f3Cache", false)));
+        assertFalse(MixinGatePolicy.allows(null, Map.of("enabled", false)));
         assertTrue(MixinGatePolicy.allows("particleLight", null));
     }
 }

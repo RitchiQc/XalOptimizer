@@ -469,7 +469,13 @@ public final class XalOptimizer implements ClientModInitializer {
             requested.add(DynamicFpsFeature.KEY);
         }
         if (config.getBoolean("enabled") && config.getBoolean("f3Cache")) {
-            requested.add(F3CacheFeature.KEY);
+            if (modLoaded("sodium-extra")) {
+                // Sodium Extra (« steady debug hud ») redirige les mêmes appels du HUD F3 :
+                // on lui laisse la main, sinon son injecteur requis échoue (InjectionError).
+                LOG.info("Compat: f3Cache laissé à sodium-extra (steady debug hud)");
+            } else {
+                requested.add(F3CacheFeature.KEY);
+            }
         }
         if (config.getBoolean("enabled") && config.getBoolean("guiItems")) {
             requested.add(GuiItemsFeature.KEY);
@@ -646,6 +652,14 @@ public final class XalOptimizer implements ClientModInitializer {
                 .getModContainer(MOD_ID)
                 .map(container -> container.getMetadata().getVersion().getFriendlyString())
                 .orElse("dev");
+    }
+
+    private static boolean modLoaded(String id) {
+        try {
+            return FabricLoader.getInstance().isModLoaded(id);
+        } catch (Throwable unavailable) {
+            return false;
+        }
     }
 
     private static void forwardLog(LogRecord record) {

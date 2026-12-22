@@ -31,17 +31,19 @@ public final class MixinGatePolicy {
 
     /**
      * {@code false} si le maître ou la famille est désactivé dans la configuration.
-     * Une clé absente ou non booléenne laisse la famille active (valeur par défaut).
+     * Une clé absente ou non booléenne laisse la famille active (valeur par défaut) ;
+     * {@code enabled=false} coupe tout, y compris les mixins hors famille (paquet racine).
      */
     public static boolean allows(String family, Map<String, Boolean> config) {
-        if (family == null || config == null) {
+        if (config == null) {
             return true;
         }
-        Boolean master = config.get("enabled");
-        if (Boolean.FALSE.equals(master)) {
+        if (Boolean.FALSE.equals(config.get("enabled"))) {
             return false;
         }
-        Boolean familyValue = config.get(family);
-        return !Boolean.FALSE.equals(familyValue);
+        if (family == null) {
+            return true;
+        }
+        return !Boolean.FALSE.equals(config.get(family));
     }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2
+
+**Correctif — coexistence avec Sodium Extra (`f3Cache`) + filet du mixin gate**
+
+- **Conflit `@Redirect` fatal avec Sodium Extra** : `f3Cache` (`F3CacheMixin`) redirige `DebugScreenOverlay.renderLines(...)` — exactement l'appel que redirige `sodium-extra.mixins.json:steady_debug_hud.MixinDebugScreenOverlay`. Les deux `@Redirect` au même point de priorité : celui de sodium-extra est **écarté** par Mixin, mais son injecteur est requis → `InjectionError: Critical injection failure: Redirector sodiumExtra$redirectDrawLeftText … failed injection check (0/1)` → `Mixin transformation of net.minecraft.class_340 failed` au chargement de `Gui` (donc plantage au démarrage silencieux via Ixeris). Désormais `XalMixinGate` n'applique pas `F3CacheMixin` quand `sodium-extra` est chargé, et `XalOptimizer` laisse `f3Cache` à sodium-extra (`Compat: f3Cache laissé à sodium-extra`) au lieu de le lister comme actif.
+- **Mixin gate complété** : `xaloptimizer.f3.mixins.json`, `xaloptimizer.latency.mixins.json`, `xaloptimizer.client.mixins.json` et `xaloptimizer.pack.mixins.json` déclarent maintenant `"plugin": "org.xaltar.xaloptimizer.mixin.XalMixinGate"`, et `MixinGatePolicy.allows` honore le maître `enabled=false` même pour les mixins hors famille (paquet racine) : couper `enabled` désactive réellement **tous** les mixins.
+- Validé de bout en bout sur l'instance 1.21.11 du pack performance (199 mods) : écran-titre, options vidéo, écran XalOptimizer et chargement d'un monde, sans crash-report ni exception.
+
 ## 0.3.1
 
 **Correctif — démarrage cassé par le mixin `textSplitter` (1.21.11 → 26.4)**

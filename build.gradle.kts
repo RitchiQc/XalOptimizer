@@ -229,6 +229,7 @@ tasks.processResources {
     val f3MixinsJson = "{\n" +
         "  \"required\": true,\n" +
         "  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n" +
+        "  \"plugin\": \"org.xaltar.xaloptimizer.mixin.XalMixinGate\",\n" +
         "  \"compatibilityLevel\": \"$compatLevel\",\n" +
         "  \"client\": $f3ClientList,\n" +
         "  \"injectors\": {\n" +
@@ -238,6 +239,7 @@ tasks.processResources {
     val latencyMixinsJson = "{\n" +
         "  \"required\": true,\n" +
         "  \"package\": \"org.xaltar.xaloptimizer.mixin\",\n" +
+        "  \"plugin\": \"org.xaltar.xaloptimizer.mixin.XalMixinGate\",\n" +
         "  \"compatibilityLevel\": \"$compatLevel\",\n" +
         "  \"client\": $latencyClientList,\n" +
         "  \"injectors\": {\n" +

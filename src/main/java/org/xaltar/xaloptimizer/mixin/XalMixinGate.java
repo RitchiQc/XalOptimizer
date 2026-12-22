@@ -39,7 +39,29 @@ public final class XalMixinGate implements IMixinConfigPlugin {
         if ("off".equalsIgnoreCase(System.getProperty(BYPASS_PROPERTY))) {
             return true;
         }
+        if (conflictsWithSodiumExtra(mixinClassName)) {
+            return false;
+        }
         return MixinGatePolicy.allows(MixinGatePolicy.familyOf(mixinClassName), config());
+    }
+
+    /**
+     * Sodium Extra (« steady debug hud ») redirige les mêmes appels de
+     * {@code DebugScreenOverlay.renderLines} que {@code F3CacheMixin}, avec un
+     * injecteur requis : si nos deux {@code @Redirect} cohabitent, le sien est
+     * écarté et Mixin lève une {@code InjectionError} fatale. On laisse donc
+     * sodium-extra gérer le HUD F3 quand il est présent.
+     */
+    static boolean conflictsWithSodiumExtra(String mixinClassName) {
+        return mixinClassName != null && mixinClassName.endsWith(".F3CacheMixin") && modLoaded();
+    }
+
+    private static boolean modLoaded() {
+        try {
+            return FabricLoader.getInstance().isModLoaded("sodium-extra");
+        } catch (Throwable unavailable) {
+            return false;
+        }
     }
 
     @Override
