@@ -1,6 +1,8 @@
 package org.xaltar.xaloptimizer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,14 @@ class XalVulkanBridgeTest {
     void missing_enable_key_keeps_the_historical_behaviour() {
         assertEquals("BSL_v10.zip", XalVulkanBridge.activeShaderPack(List.of("shaderpack=BSL_v10.zip")));
         assertEquals("", XalVulkanBridge.activeShaderPack(List.of("shaderpack=(off)")));
+    }
+
+    @Test
+    void compose_auto_flag_detection() {
+        assertTrue(XalVulkanBridge.composeAuto("auto"));
+        assertTrue(XalVulkanBridge.composeAuto(" AUTO "));
+        assertFalse(XalVulkanBridge.composeAuto("true"));
+        assertFalse(XalVulkanBridge.composeAuto(null));
     }
 
     @Test

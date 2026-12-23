@@ -45,7 +45,10 @@ public final class IrisGuardFeature implements Feature {
         }
         String pack = XalVulkanBridge.activeShaderPack();
         if (pack.isEmpty()) {
-            LOG.info("XalVulkan + Iris : aucun shaderpack actif, rendu OpenGL composé vers Vulkan");
+            LOG.info("XalVulkan + Iris : aucun shaderpack actif, "
+                    + (XalVulkanBridge.composeAuto()
+                    ? "flip OpenGL natif (mode auto, aucune composition)"
+                    : "rendu OpenGL composé vers Vulkan"));
             return;
         }
         LOG.warn("XalVulkan + Iris : shaderpack '" + pack + "' rendu sur le chemin OpenGL interne, puis composé "

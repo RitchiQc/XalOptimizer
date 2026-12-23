@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4
+
+- **Message `irisGuard` exact selon le mode XalVulkan** : quand aucun shaderpack n'est actif, journalise « flip OpenGL natif (mode auto, aucune composition) » si `-Dxalvulkan.compose=auto` (XalVulkan 0.15+ en mode auto ne compose pas sans shader), sinon l'ancien message « rendu OpenGL composé vers Vulkan ». `XalVulkanBridge.composeAuto()` + test.
+
 ## 0.3.3
 
 **Correctif — faux avertissement IrisGuard quand les shaders sont désactivés**

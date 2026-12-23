@@ -84,6 +84,15 @@ public final class XalVulkanBridge {
         return pack;
     }
 
+    /** Vrai quand XalVulkan est en mode de composition automatique (`-Dxalvulkan.compose=auto`). */
+    public static boolean composeAuto() {
+        return composeAuto(System.getProperty("xalvulkan.compose", System.getenv("XALVULKAN_COMPOSE")));
+    }
+
+    public static boolean composeAuto(String value) {
+        return value != null && value.trim().equalsIgnoreCase("auto");
+    }
+
     /** Vrai quand un shaderpack Iris passe par le chemin OpenGL interne de XalVulkan. */
     public static boolean shadersThroughOpenGlPath() {
         return loaded() && irisLoaded() && !activeShaderPack().isEmpty();
