@@ -3,6 +3,7 @@ package org.xaltar.xaloptimizer.compat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -47,24 +48,40 @@ public final class XalVulkanBridge {
             return "";
         }
         try {
-            for (String line : Files.readAllLines(file)) {
-                int separator = line.indexOf('=');
-                if (separator <= 0) {
-                    continue;
-                }
-                if (!line.substring(0, separator).trim().equalsIgnoreCase("shaderpack")) {
-                    continue;
-                }
-                String value = line.substring(separator + 1).trim();
-                if (value.isEmpty() || value.equalsIgnoreCase("off") || value.equalsIgnoreCase("(off)")) {
-                    return "";
-                }
-                return value;
-            }
+            return activeShaderPack(Files.readAllLines(file));
         } catch (IOException ignored) {
             return "";
         }
-        return "";
+    }
+
+    /**
+     * Pack effectivement rendu : {@code enableShaders=false} désactive les shaders même
+     * si un pack reste sélectionné dans {@code iris.properties} (clé absente = comportement
+     * historique, shaders considérés comme activés).
+     */
+    public static String activeShaderPack(List<String> lines) {
+        boolean enabled = true;
+        String pack = "";
+        for (String line : lines) {
+            if (line == null) {
+                continue;
+            }
+            int separator = line.indexOf('=');
+            if (separator <= 0) {
+                continue;
+            }
+            String key = line.substring(0, separator).trim();
+            String value = line.substring(separator + 1).trim();
+            if (key.equalsIgnoreCase("enableShaders")) {
+                enabled = !value.equalsIgnoreCase("false") && !value.equals("0");
+            } else if (key.equalsIgnoreCase("shaderpack")) {
+                pack = value;
+            }
+        }
+        if (!enabled || pack.isEmpty() || pack.equalsIgnoreCase("off") || pack.equalsIgnoreCase("(off)")) {
+            return "";
+        }
+        return pack;
     }
 
     /** Vrai quand un shaderpack Iris passe par le chemin OpenGL interne de XalVulkan. */

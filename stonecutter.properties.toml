@@ -1,6 +1,6 @@
 mod.name = "XalOptimizer"
 mod.id = "xaloptimizer"
-mod.version = "0.3.2"
+mod.version = "0.3.3"
 mod.group = "org.xaltar"
 
 deps.fabric_loader = "0.20.1"

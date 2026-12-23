@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3
+
+**Correctif — faux avertissement IrisGuard quand les shaders sont désactivés**
+
+- **`XalVulkanBridge.activeShaderPack`** lit désormais `enableShaders` dans `config/iris.properties` : si `enableShaders=false` (shaders coupés dans Iris), plus aucun pack n'est considéré comme actif même si un pack reste sélectionné — `irisGuard` ne journalise plus « shaderpack … rendu sur le chemin OpenGL interne » alors que le jeu affiche « Shaders are disabled because enableShaders is set to false ». Clé `enableShaders` absente : comportement historique conservé (shaders considérés comme activés).
+- Tests : `XalVulkanBridgeTest` (enableShaders false/true, pack `off`/vide/absent, clé manquante, casse des clés).
+
 ## 0.3.2
 
 **Correctif — coexistence avec Sodium Extra (`f3Cache`) + filet du mixin gate**
